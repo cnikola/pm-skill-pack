@@ -32,10 +32,40 @@ Then open that project in Claude Code and type `/pm`. Use `--target cursor` for 
 
 **Custom GPT or Claude Project:** paste `dist/chat-assistant/instructions.md` into the instructions, and upload everything in `dist/chat-assistant/knowledge/` as knowledge. These platforms can't write files, so the Context Generator prints the files for you to re-upload.
 
+## Persistent context
+
+The context lives in files in your project, so it's there in every new session: `/pm` loads it first and shows `Context loaded · updated <date> · <n> sources`.
+
+```
+context-kit/
+├── product-context.md            ┐
+├── strategy-okrs.md              │ compiled, short (≤ 700 words): what every skill reads
+├── architecture-constraints.md   │
+├── voice-and-style.md            ┘
+└── sources/                        what they're compiled from
+    ├── INDEX.md                    list of sources: active / replaced / removed
+    ├── handbook-2026-12-07.md      extract of a document you shared
+    ├── interview-2026-12-07.md     your interview answers
+    └── manual-notes.md             facts you added or corrected (always win)
+```
+
+To update it, choose **0. Manage my context** in `/pm` (or say "here's our new strategy"):
+
+| You want to | Mode | What happens |
+| --- | --- | --- |
+| See what's there | Review | Table of files, sources, gaps, last update |
+| Add a new document | Add | Saved as a source; facts merged; conflicts shown to you |
+| Replace an outdated document | Replace | Old source marked `replaced`; affected files rebuilt from all active sources |
+| Drop a document | Remove | Source marked `removed`; affected files rebuilt |
+| Fix one fact | Edit | Saved in `manual-notes.md`, so later rebuilds keep it |
+
+Every change shows a summary of what was added, changed and removed before anything is saved. Sources are never deleted, so you can always see where a fact came from. `sources/` may hold internal documents: add it to `.gitignore` if they shouldn't be committed.
+
 ## Layout
 
 ```
 context-kit/      4 templates: the shared memory every skill reads (status: template|draft|complete)
+  sources/        the documents, interview answers and manual notes the 4 files are built from
 skills/          canonical skills; the ONLY place you edit prompts
   _core/product-agent.md        the menu, router and onboarding orchestrator (/pm)
   _onboarding/context-generator.md

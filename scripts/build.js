@@ -40,6 +40,7 @@ function walk(dir) {
 }
 
 const contextFiles = fs.readdirSync(CTX).filter((f) => f.endsWith('.md')).map((f) => f.replace(/\.md$/, ''));
+const ctxExists = (ref) => fs.existsSync(path.join(CTX, `${ref}.md`)); // also allows sources/INDEX
 const skills = walk(SKILLS).map((file) => ({ file: path.relative(ROOT, file), ...parseFrontmatter(fs.readFileSync(file, 'utf8'), file) }));
 const byName = Object.fromEntries(skills.map((s) => [s.meta.name, s]));
 
@@ -59,8 +60,8 @@ for (const { file, meta, body } of skills) {
   [...(meta.requires_context || []), ...(meta.optional_context || [])]
     .filter((c) => !contextFiles.includes(c)).forEach((c) => err(`unknown context file "${c}"`));
   (meta.next || []).filter((n) => !byName[n]).forEach((n) => err(`"next" references unknown skill "${n}"`));
-  for (const [, kind, ref] of body.matchAll(/\{\{(\w+)(?::([\w-]+))?\}\}/g)) {
-    if (kind === 'ctx' && !contextFiles.includes(ref)) err(`{{ctx:${ref}}} unknown context file`);
+  for (const [, kind, ref] of body.matchAll(/\{\{(\w+)(?::([\w/-]+))?\}\}/g)) {
+    if (kind === 'ctx' && !ctxExists(ref)) err(`{{ctx:${ref}}} unknown context file`);
     else if (kind === 'skill' && !byName[ref]) err(`{{skill:${ref}}} unknown skill`);
     else if (!['ctx', 'skill', 'catalog'].includes(kind)) err(`unknown token {{${kind}}}`);
   }
@@ -85,7 +86,8 @@ const PLATFORMS = {
     invoke: (s) => `\`@${s.meta.trigger}\``,
   },
   chat: {
-    ctx: (f) => `the knowledge file \`${f}.md\``,
+    ctx: (f) => `the knowledge file \`${path.basename(f)}.md\``,
+    catalogFile: 'pm-catalog.md', // keeps instructions under the Custom GPT limit
     skill: (s) => `the knowledge file \`${s.meta.trigger}.md\` (open it and follow it exactly)`,
     invoke: (s) => `\`${s.meta.trigger}.md\``,
   },
@@ -105,9 +107,9 @@ function catalog(p) {
 
 function render(skill, p) {
   const out = `# ${skill.meta.title}\n\n` + skill.body
-    .replace(/\{\{ctx:([\w-]+)\}\}/g, (_, f) => p.ctx(f))
+    .replace(/\{\{ctx:([\w/-]+)\}\}/g, (_, f) => p.ctx(f))
     .replace(/\{\{skill:([\w-]+)\}\}/g, (_, n) => p.skill(byName[n]))
-    .replace(/\{\{catalog\}\}/g, () => catalog(p));
+    .replace(/\{\{catalog\}\}/g, () => (p.catalogFile ? `Read the knowledge file \`${p.catalogFile}\`: it is the menu, with each workflow's number, Invoke, Needs context, Needs input and Then try columns.` : catalog(p)));
   if (/\{\{/.test(out)) throw new Error(`${skill.file}: unresolved token after render`);
   return out + '\n';
 }
@@ -132,7 +134,8 @@ for (const s of skills) {
   if (s.meta.name === 'product-agent') write('chat-assistant/instructions.md', render(s, PLATFORMS.chat));
   else write(`chat-assistant/knowledge/${s.meta.trigger}.md`, render(s, PLATFORMS.chat));
 }
-for (const f of contextFiles) write(`chat-assistant/knowledge/${f}.md`, fs.readFileSync(path.join(CTX, `${f}.md`), 'utf8'));
+for (const f of [...contextFiles, 'sources/INDEX']) write(`chat-assistant/knowledge/${path.basename(f)}.md`, fs.readFileSync(path.join(CTX, `${f}.md`), 'utf8'));
+write(`chat-assistant/knowledge/${PLATFORMS.chat.catalogFile}`, `# Product Agent: Workflow Catalog\n\n${catalog(PLATFORMS.chat)}\n`);
 
 const instr = fs.readFileSync(path.join(DIST, 'chat-assistant/instructions.md'), 'utf8').length;
 if (instr > CHAT_INSTRUCTIONS_LIMIT) console.warn(`⚠ chat-assistant/instructions.md is ${instr} chars (Custom GPT limit ${CHAT_INSTRUCTIONS_LIMIT}); Claude Projects are fine.`);
