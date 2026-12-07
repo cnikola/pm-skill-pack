@@ -28,6 +28,8 @@ Halt and ask (max 3 questions, one message) if:
 - The **interviewee role/segment** is unknown. ("Who was interviewed (role, company size or segment)?")
 - The **research question** is unclear for 3+ transcripts. ("What decision is this research meant to inform?")
 
+**Files:** {{fileformats}}
+
 ## Execution Steps
 1. **Inventory:** list each transcript with an ID (T1…), interviewee role/segment, and the mapped persona from product-context (or "unmapped").
 2. **Extract** per transcript, with verbatim quotes and the transcript ID:

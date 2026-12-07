@@ -1,6 +1,7 @@
 ---
 name: pm-devils-advocate
 description: "Argues the strongest case against a product proposal, PRD, feature idea or roadmap item, tested against the company's strategy, OKRs, non-goals and constraints, then suggests how to de-risk it. Use when the user wants a proposal challenged, red-teamed, stress-tested, or prepared for a tough review."
+allowed-tools: Read Glob Grep Skill
 ---
 
 # Devil's Advocate

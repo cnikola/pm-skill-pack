@@ -1,6 +1,7 @@
 ---
 name: pm-edge-cases
 description: "Finds missing edge cases, error states, permission gaps, data issues and non-functional risks in a draft PRD, spec or user story, checked against the product's architecture constraints. Use when the user shares a spec and asks what could go wrong, what's missing, or to review it before handoff."
+allowed-tools: Read Glob Grep Skill
 ---
 
 # Edge-Case Hunter

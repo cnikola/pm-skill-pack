@@ -22,6 +22,8 @@ Halt and ask (max 3 questions, one message) if:
 - Record mode and the result has no number or observable outcome. ("What exactly happened: how many saw it, how many acted?")
 - Record mode and the experiment had no threshold set in advance. Record it, but mark the result `inconclusive: no pre-set threshold`.
 
+**Files:** You can read text, Markdown, CSV and PDF files directly. For `.docx`, `.pptx` or `.xlsx`, run `python3 .cursor/rules/pm-tools/extract_text.py <file>` in the terminal and work from its output. If that fails, or for other formats, ask the user to export a PDF or paste the text. Never install software to read a file.
+
 ## Execution Steps
 
 ### Design mode

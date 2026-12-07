@@ -80,6 +80,33 @@ To update it, choose **0. Manage my context** in `/pm` (or say "here's our new s
 
 Every change shows a summary of what was added, changed and removed before anything is saved. Sources are never deleted, so you can always see where a fact came from. `sources/` may hold internal documents: add it to `.gitignore` if they shouldn't be committed.
 
+## Permissions and file formats
+
+**Tools (Claude Code).** Each generated `SKILL.md` lists `allowed-tools`, built from the skill's `writes:` field:
+
+- every skill: `Read Glob Grep Skill`;
+- skills that save files: `Edit(context-kit/**)` and/or `Edit(artefacts/**)`;
+- skills that read your documents: `Bash(python3 ${CLAUDE_SKILL_DIR}/extract_text.py *)`.
+
+`allowed-tools` *pre-approves* these tools; it doesn't restrict the skill to them. Pre-approval only lasts for the turn in which the skill is invoked. The agent always asks before saving, so the save usually happens in a later turn, and Claude Code shows a permission prompt then. To save without prompts, add these rules to your project's `.claude/settings.json` (Claude Code applies project rules once you've trusted the folder):
+
+```json
+{
+  "permissions": {
+    "allow": [
+      "Edit(context-kit/**)",
+      "Edit(artefacts/**)",
+      "Skill",
+      "Bash(python3 .claude/skills/*/extract_text.py *)"
+    ]
+  }
+}
+```
+
+Writes anywhere else still prompt, which we checked: with these rules a save to `context-kit/` went through, and a write to the project root was refused.
+
+**File formats.** Claude Code's Read tool opens text, Markdown, CSV, PDF and images directly. For `.docx`, `.pptx` and `.xlsx`, skills that take documents bundle `extract_text.py`. It is a standard-library Python 3 script that prints the text: headings, slide by slide, rows. It never writes files, and it needs no installs. Cursor gets the same script in `.cursor/rules/pm-tools/`. If a file can't be read (old `.doc`, Keynote, Pages, links to online docs), the agent asks you to export a PDF or paste the text. It never guesses the content, and it never installs software. Custom GPTs and Claude Projects read Office files natively.
+
 ## Layout
 
 ```
@@ -94,6 +121,7 @@ skills/          canonical skills; the ONLY place you edit prompts
 evals/           golden fixtures (great / vague / technical), rubrics, agent routing scenarios
 scripts/build.js    validates the contract and compiles dist/
 scripts/install.js  copies dist/ + context-kit templates into a project
+tools/extract_text.py  .docx/.pptx/.xlsx → text (bundled into skills that read files)
 dist/            generated: claude-skills/, cursor-rules/, chat-assistant/
 ```
 

@@ -1,6 +1,7 @@
 ---
 name: pm-tickets
 description: "Groups raw support tickets, NPS verbatims, feature requests or app reviews into themes, quantifies volume and impact, maps themes to personas and OKRs, and highlights the top problems. Use when the user pastes or attaches a batch of tickets, feedback or requests and wants patterns or priorities."
+allowed-tools: Read Glob Grep Skill Bash(python3 ${CLAUDE_SKILL_DIR}/extract_text.py *)
 ---
 
 # Ticket Clusterer
@@ -16,6 +17,8 @@ Halt and ask (max 3 questions, one message) if:
 - Fewer than 10 items are provided. ("Clustering needs at least 10 items to be meaningful. Can you share more?")
 - The **source and time window** are unknown. ("Where are these from (Zendesk, NPS, app store) and over what period?")
 - Items have no IDs and there are more than 50. Proceed, but assign IDs in order (#1…) and tell the user.
+
+**Files:** Read opens text, Markdown, CSV, PDF and image files directly. For `.docx`, `.pptx` or `.xlsx`, run the converter bundled with this skill as exactly `python3 ${CLAUDE_SKILL_DIR}/extract_text.py <file>` (one command, no `cd`, no quotes), and work from its output. If that fails, or for other formats (Keynote, Pages, links to online docs), ask the user to export a PDF or paste the text. Never install software to read a file.
 
 ## Execution Steps
 1. **Normalise:** assign IDs if missing; note available fields (date, plan, segment, CSAT). Drop exact duplicates and spam; report how many.

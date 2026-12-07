@@ -1,6 +1,7 @@
 ---
 name: pm-assumptions
 description: "Extracts and ranks the riskiest assumptions behind a new product (desirability, viability, feasibility, usability), designs the cheapest pre-build experiments with pass/fail thresholds set in advance, and records experiment results to update validation goals. Use after framing or discovery in a 0-to-1 product, before committing to build, or when the user has experiment results to log."
+allowed-tools: Read Glob Grep Skill Bash(python3 ${CLAUDE_SKILL_DIR}/extract_text.py *)
 ---
 
 # Assumption & Experiment Designer
@@ -20,6 +21,8 @@ Halt and ask (max 3 questions, one message) if:
 - Design mode and there is no ICP or problem statement. Suggest running the Opportunity & Market Framer first.
 - Record mode and the result has no number or observable outcome. ("What exactly happened: how many saw it, how many acted?")
 - Record mode and the experiment had no threshold set in advance. Record it, but mark the result `inconclusive: no pre-set threshold`.
+
+**Files:** Read opens text, Markdown, CSV, PDF and image files directly. For `.docx`, `.pptx` or `.xlsx`, run the converter bundled with this skill as exactly `python3 ${CLAUDE_SKILL_DIR}/extract_text.py <file>` (one command, no `cd`, no quotes), and work from its output. If that fails, or for other formats (Keynote, Pages, links to online docs), ask the user to export a PDF or paste the text. Never install software to read a file.
 
 ## Execution Steps
 

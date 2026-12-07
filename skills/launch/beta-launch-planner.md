@@ -32,6 +32,8 @@ Halt and ask (max 3 questions, one message) if:
 - Plan mode and the launch date or available cohort size is unknown. ("When do you want first users in, and roughly how many can you reach?")
 - Decide mode and results are missing numbers for the agreed criteria. ("What were <metric> and <metric> at the decision date?")
 
+**Files:** {{fileformats}}
+
 ## Execution Steps
 
 ### Plan mode

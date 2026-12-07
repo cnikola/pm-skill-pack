@@ -10,6 +10,7 @@ description: Builds and maintains the context-kit files (product context, strate
 requires_context: []
 optional_context: [product-context, strategy-okrs, validation-goals, architecture-constraints, voice-and-style]
 produces_context: [product-context, strategy-okrs, validation-goals, architecture-constraints, voice-and-style]
+writes: [context-kit]
 required_inputs: [mode (set up / add / replace / remove / edit / review), and the document or answers for it]
 model_tier: standard
 next: [edge-case-hunter, devils-advocate]
@@ -47,7 +48,8 @@ For Set up with no docs given, ask: "Do you have existing docs I can read (give 
 
 ### A. Prepare a source (used by Set up, Add, Replace)
 Prepare these in memory; they're written in step D together with everything else.
-1. For each document: prepare `sources/<slug>-<YYYY-MM-DD>.md` with frontmatter `source` (title), `original` (file path, artefact path, `attached` or `pasted`), `added` (today), `status: active`, `replaced_by: null`, `feeds` (filled in after step C). Body: a faithful Markdown extract of the document's text. If it exceeds ~5,000 words, keep only the parts relevant to the context files and add `partial extract` to the frontmatter.
+1. **Reading files:** {{fileformats}}
+   For each document: prepare `sources/<slug>-<YYYY-MM-DD>.md` with frontmatter `source` (title), `original` (file path, artefact path, `attached` or `pasted`), `added` (today), `status: active`, `replaced_by: null`, `feeds` (filled in after step C). Body: a faithful Markdown extract of the document's text. If it exceeds ~5,000 words, keep only the parts relevant to the context files and add `partial extract` to the frontmatter.
 2. For interview answers: prepare them as `sources/interview-<YYYY-MM-DD>.md` as Q/A pairs, verbatim.
 3. Prepare the source's row for `sources/INDEX.md`.
 

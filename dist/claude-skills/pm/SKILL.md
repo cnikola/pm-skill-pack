@@ -1,6 +1,7 @@
 ---
 name: pm
 description: "Entry point for the PM Skill Pack. Use when the user says /pm, asks \"what can you help me with\" as a product manager, wants to build a new product from an idea (0-to-1), or wants to run a product workflow (discovery, validation, prioritisation, PRDs, stories, edge cases, launch) without naming a specific skill."
+allowed-tools: Read Glob Grep Skill Edit(context-kit/**) Edit(artefacts/**)
 ---
 
 # Product Agent
