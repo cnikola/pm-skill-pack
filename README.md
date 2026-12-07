@@ -97,13 +97,14 @@ Every change shows a summary of what was added, changed and removed before anyth
       "Edit(context-kit/**)",
       "Edit(artefacts/**)",
       "Skill",
-      "Bash(python3 .claude/skills/*/extract_text.py *)"
+      "Bash(python3 .claude/skills/*/extract_text.py *)",
+      "Bash(python3 /full/path/to/your/project/.claude/skills/*/extract_text.py *)"
     ]
   }
 }
 ```
 
-Writes anywhere else still prompt, which we checked: with these rules a save to `context-kit/` went through, and a write to the project root was refused.
+The last rule needs the project's full path, because skills run the reader by its full path, and the relative rule doesn't match that. `--allow-writes` fills it in for you: re-run the installer if you move the project. Writes anywhere else still prompt, which we checked: with these rules a save to `context-kit/` went through, and a write to the project root was refused.
 
 **File formats.** Claude Code's Read tool opens text, Markdown, CSV, PDF and images directly. For `.docx`, `.pptx` and `.xlsx`, skills that take documents bundle `extract_text.py`. It is a standard-library Python 3 script that prints the text: headings, slide by slide, rows. It never writes files, and it needs no installs. Cursor gets the same script in `.cursor/rules/pm-tools/`. If a file can't be read (old `.doc`, Keynote, Pages, links to online docs), the agent asks you to export a PDF or paste the text. It never guesses the content, and it never installs software. Custom GPTs and Claude Projects read Office files natively.
 

@@ -50,6 +50,9 @@ const ALLOW_RULES = [
   'Edit(artefacts/**)',
   'Skill',
   'Bash(python3 .claude/skills/*/extract_text.py *)',
+  // Skills run the reader by its full path (${CLAUDE_SKILL_DIR} expands to an absolute path),
+  // which the relative rule above doesn't match. Re-run the installer if the project moves.
+  `Bash(python3 ${dir}/.claude/skills/*/extract_text.py *)`,
 ];
 if (args['allow-writes'] && target !== 'claude') {
   console.log('\n  • --allow-writes only applies to Claude Code; ignored for Cursor.');
