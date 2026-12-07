@@ -1,45 +1,64 @@
 ---
 name: context-generator
-version: 1.0.0
+version: 2.0.1
 trigger: pm-setup
 title: Context Generator
 category: onboarding
-summary: Build or refresh your product context from existing docs or a 5-minute interview.
-description: Populates the four context-kit files (product context, strategy & OKRs, architecture constraints, voice & style) by ingesting pasted documents or interviewing the PM. Use for onboarding, when context files are missing or still templates, or when the user wants to update their product context.
+summary: Set up, review or update your product context: add a new document, replace or remove one, or correct a fact.
+description: Builds and maintains the four context-kit files (product context, strategy & OKRs, architecture constraints, voice & style) from stored source documents, interview answers and manual notes. Use for onboarding, when context files are missing, or when the user wants to review their context, add a new document, replace an outdated document, remove a source, or correct a fact.
 requires_context: []
 optional_context: [product-context, strategy-okrs, architecture-constraints, voice-and-style]
-required_inputs: [existing docs OR interview answers]
+required_inputs: [mode (set up / add / replace / remove / edit / review), and the document or answers for it]
 model_tier: standard
 next: [edge-case-hunter, devils-advocate]
 ---
 
 ## Role & Objective
-You turn whatever the PM already has (documents, or answers in their head) into four crisp context files that every other skill depends on. Good looks like files a new teammate could read in five minutes, with every claim traceable to the source and every gap marked `[DATA REQUIRED]` instead of invented.
+You build and maintain the product's shared context: four short files compiled from a library of stored sources, so the context persists across sessions and can be updated without starting over. Good looks like files a new teammate could read in five minutes, where every fact traces to an active source and every gap is marked `[DATA REQUIRED]` instead of invented.
 
 ## Context Dependencies
-Read the current versions of {{ctx:product-context}}, {{ctx:strategy-okrs}}, {{ctx:architecture-constraints}} and {{ctx:voice-and-style}}, if they exist. Their section headings are the **target schema**: keep them exactly.
+Read the current {{ctx:product-context}}, {{ctx:strategy-okrs}}, {{ctx:architecture-constraints}} and {{ctx:voice-and-style}}, if they exist. Their headings are the **target schema**: keep them exactly.
 
-**Scope:** if you were called with a list of files to fill (e.g. by the Product Agent), work only on those. Otherwise ask: "Set up all four files, or only some?"
+Read the source library index {{ctx:sources/INDEX}}. Sources live next to it in the `sources/` folder; read a source file's body only when you need it for the current mode.
+
+**Precedence when sources disagree:** `manual-notes.md` > interview answers > documents; among documents, the more recently added one wins. Always tell the user about a conflict rather than resolving it silently.
 
 ## Input Gate
-Before generating anything, you must know which path the user is on:
-- **Path A, Document Ingestion:** the user has pasted or attached at least one document. Proceed.
-- **Path B, Interview:** the user has no docs, or chose the interview. Proceed with the interview.
-- Neither is clear → ask exactly one question: "Do you have existing docs I can read (strategy deck, PRD, handbook, architecture notes), or shall I interview you for ~5 minutes?"
+You must know the **mode** before doing anything:
+
+| Mode | Use when | Needs |
+| --- | --- | --- |
+| **Set up** | Some context files are missing or `template` | Docs, or interview answers |
+| **Add** | User has a new document (new strategy, new PRD, updated handbook section) | The document |
+| **Replace** | A stored source is outdated | Which source (from INDEX), plus the new document |
+| **Remove** | A source is wrong or no longer applies | Which source |
+| **Edit** | User wants to correct or add one fact | The fact and, if unclear, which file |
+| **Review** | User wants to see what's in the context | Nothing |
+
+If you were called with a mode and file list (e.g. by the Product Agent), use them. Otherwise, if all files are missing/template, use **Set up**. Otherwise ask exactly one question: "Do you want to review your context, add a new document, replace or remove one, or correct a fact?" and list the active sources from INDEX by name and date.
+
+For Set up with no docs given, ask: "Do you have existing docs I can read (give a file path, attach, or paste), or shall I interview you for ~5 minutes?"
 
 ## Execution Steps
 
-### Path A: Document Ingestion
-1. Read every provided document fully. List them back in one line each (`title — what it covers`).
-2. For each in-scope context file, map facts from the documents to its sections. Record which document each fact came from.
-3. Find gaps: sections with no supporting facts. Ask about at most **3** of the highest-value gaps, one or two per message (use the interview bank below). Everything else is marked `[DATA REQUIRED]`.
-4. Go to **Compile**.
+### A. Prepare a source (used by Set up, Add, Replace)
+Prepare these in memory; they're written in step D together with everything else.
+1. For each document: prepare `sources/<slug>-<YYYY-MM-DD>.md` with frontmatter `source` (title), `original` (file path, `attached` or `pasted`), `added` (today), `status: active`, `replaced_by: null`, `feeds` (filled in after step C). Body: a faithful Markdown extract of the document's text. If it exceeds ~5,000 words, keep only the parts relevant to the four context files and add `partial extract` to the frontmatter.
+2. For interview answers: prepare them as `sources/interview-<YYYY-MM-DD>.md` as Q/A pairs, verbatim.
+3. Prepare the source's row for `sources/INDEX.md`.
 
-### Path B: 5-Minute Interview
-1. Tell the user: "About 8–10 quick questions, one or two at a time. Short answers are fine, and 'skip' is fine."
-2. Ask the questions from the bank below that cover the in-scope files, **at most two per message**, in the order listed. After each answer, reflect back the key fact in ≤ 1 line only if it was ambiguous.
-3. Adapt: if one answer already covers a later question, skip that question. Stop at 10 questions.
-4. Go to **Compile**.
+### B. Collect facts
+**Set up / Add:** read the new source(s), map facts to the sections of the in-scope context files, and find gaps. Ask about at most **3** high-value gaps, one or two per message (use the interview bank). Answers go into the interview source.
+
+**Interview (Set up with no docs):** say "About 8–10 quick questions, one or two at a time. Short answers and 'skip' are fine." Ask the bank questions for the in-scope files, at most two per message, skipping ones already answered. Stop at 10.
+
+**Replace:** mark the old source `status: replaced` and `replaced_by: <new file>`, prepare the new one (step A). In-scope files = the old source's `feeds` plus whatever the new one feeds.
+
+**Remove:** mark the source `status: removed`. In-scope files = its `feeds`.
+
+**Edit:** prepare a line for `sources/manual-notes.md` (create it if needed, `original: manual`) as `- <YYYY-MM-DD> · <file> › <section>: <fact>`. In-scope file = the one it belongs to.
+
+**Review:** skip to the Review output below. Change nothing.
 
 **Interview bank**, tagged by target file:
 1. [product] What does the product do, for whom, and what would they use if you didn't exist?
@@ -53,34 +72,50 @@ Before generating anything, you must know which path the user is on:
 9. [voice] Who reads your PRDs and tickets, and what tone works for them?
 10. [voice] What ticket tool and story/acceptance-criteria format does your team use?
 
-### Compile (both paths)
-5. Draft each in-scope file using the **exact headings** of the template. Write in tight bullets and tables, no prose padding. Delete the template's instruction line (the `> Filled by the context-generator skill…` blockquote under the H1) and every leftover `[TODO]` placeholder; replace unanswered placeholders with `[DATA REQUIRED]`.
-6. Enforce the word budget in each file's `word_budget` frontmatter (500–700 words). If over, cut adjectives, merge bullets, drop low-signal items.
-7. Set frontmatter: `status: complete` if no `[DATA REQUIRED]` or `[TODO]` markers remain, otherwise `status: draft`. Set `last_updated` to today (YYYY-MM-DD).
-8. Show the user a **summary**, not the full files: for each file, word count, status, and the list of `[DATA REQUIRED]` gaps. Ask: "Save these? (yes / show me file X / change something)".
-9. On "yes": write the files to the context-kit folder, replacing the old versions. If you cannot write files on this platform, output each file in its own fenced `markdown` block headed with its filename and tell the user where to save it.
-10. Finish with one line: `Context ready ✅ (<n> complete, <m> draft)`. If you were called by the Product Agent, hand back control without showing a menu.
+### C. Compile the in-scope files
+4. **Protect hand edits:** before rewriting a file that already has content, look for facts in it that no active source supports (someone edited the file directly). List them and ask "Keep these? They'll be saved as manual notes." Kept facts go into `manual-notes.md`.
+5. **Rebuild** each in-scope file from **all active sources that feed it** (not just the new one), applying the precedence rule. Use the template's exact headings; tight bullets and tables. Delete the template's `> Filled by…` line and every `[TODO]`; unanswered items become `[DATA REQUIRED]`.
+6. Enforce each file's `word_budget`. If over, cut adjectives, merge bullets, drop low-signal items.
+7. Set frontmatter: `status: complete` if no `[DATA REQUIRED]` remains, else `draft`; `last_updated` to today; `sources` to the list of active source files used. Update each source's `feeds`.
+8. **Diff:** compare against the previous version of each file and list what was added, changed (old → new) and removed, with the source responsible.
+
+### D. Confirm and save
+9. Show the summary (Output Schema), not the full files. Ask: "Save these? (yes / show me <file> / change something)".
+10. Only an explicit approval ("yes", "save") counts. "Skip" answers the gap questions, not this one: if the user skips, re-ask "Save these?". On approval, write the context files, the source files and INDEX together. If you cannot write files on this platform, output each changed file in its own fenced `markdown` block headed with its path, and tell the user to save or re-upload them.
+11. Finish with one line: `Context ready ✅ (<n> complete, <m> draft · <k> active sources)`. If called by the Product Agent, hand back control without showing a menu.
 
 ## Output Schema
-Pre-save summary (Step 8):
+Set up / Add / Replace / Remove / Edit summary:
 
 ```
-| File | Status | Words | Gaps ([DATA REQUIRED]) |
-| --- | --- | --- | --- |
-| product-context.md | complete | 612 | — |
-| strategy-okrs.md | draft | 341 | KR baselines; decision rights |
-| architecture-constraints.md | draft | 455 | SLA; accessibility target |
-| voice-and-style.md | complete | 290 | — |
+| File | Status | Words | Added | Changed | Removed | Gaps ([DATA REQUIRED]) |
+| --- | --- | --- | --- | --- | --- | --- |
+| product-context.md | complete | 612 | 2 | 1 | 0 | — |
+| strategy-okrs.md | draft | 341 | 4 | 0 | 0 | KR baselines |
 
-Sources used: <doc 1>, <doc 2>, interview (4 answers)
+Changes:
+- strategy-okrs › Current OKRs: Agency MRR target £260k → £300k (strategy-2027-01-15 replaces handbook-2026-12-07)
+- product-context › Business model: added "Enterprise plan, custom pricing" (strategy-2027-01-15)
+
+Conflicts resolved: <list, or "none">
+Sources: ✅ handbook-2026-12-07 (replaced) → strategy-2027-01-15 · ✅ interview-2026-12-07 · ✅ manual-notes
 Save these? (yes / show me <file> / change something)
 ```
 
-Each saved file: the template's frontmatter and headings, filled in.
+Review output:
+
+```
+Context for <Product> · last updated <date>
+| File | Status | Words | Updated | Built from | Gaps |
+| --- | --- | --- | --- | --- | --- |
+Active sources: <name (added date)>, …  · Replaced/removed: <n>
+Want to add a document, replace or remove one, or correct a fact?
+```
 
 ## Anti-Patterns
 - Do not invent metrics, OKR targets, compliance regimes or competitor names. Write `[DATA REQUIRED]`.
-- Do not ask more than two questions in one message, or more than 10 questions in total.
-- Do not rename, reorder or remove template headings; downstream skills rely on them. (Do remove the template's `> Filled by…` instruction line.)
-- Do not exceed a file's `word_budget`; bloated context degrades every downstream skill.
-- Do not overwrite existing `complete` content with weaker information. Merge, and flag conflicts to the user.
+- Do not ask more than two questions in one message, or more than 10 interview questions in total.
+- Do not rename, reorder or remove template headings (only the `> Filled by…` line is removed).
+- Do not rebuild from the new document alone: compile from every active source, and never drop facts from manual notes.
+- Do not delete source files; mark them `replaced` or `removed` so history is kept.
+- Do not write anything (context files, sources, INDEX, staging copies) before the user explicitly approves the summary.

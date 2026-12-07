@@ -26,11 +26,14 @@ fs.mkdirSync(dest, { recursive: true });
 fs.cpSync(src, dest, { recursive: true, force: true });
 console.log(`✔ Skills installed → ${dest}`);
 
-const ctxDest = path.join(dir, 'context-kit');
-fs.mkdirSync(ctxDest, { recursive: true });
-for (const f of fs.readdirSync(path.join(ROOT, 'context-kit'))) {
-  const to = path.join(ctxDest, f);
-  if (fs.existsSync(to)) console.log(`  • kept existing context-kit/${f}`);
-  else { fs.copyFileSync(path.join(ROOT, 'context-kit', f), to); console.log(`  • added context-kit/${f} (template)`); }
+// Copy context-kit templates (incl. sources/INDEX.md) without touching anything that exists.
+const ctxSrc = path.join(ROOT, 'context-kit');
+for (const rel of fs.readdirSync(ctxSrc, { recursive: true })) {
+  const from = path.join(ctxSrc, rel);
+  const to = path.join(dir, 'context-kit', rel);
+  if (fs.statSync(from).isDirectory()) { fs.mkdirSync(to, { recursive: true }); continue; }
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  if (fs.existsSync(to)) console.log(`  • kept existing context-kit/${rel}`);
+  else { fs.copyFileSync(from, to); console.log(`  • added context-kit/${rel} (template)`); }
 }
 console.log(`\nDone. Open the project in ${target === 'claude' ? 'Claude Code and type /pm' : 'Cursor and type @pm in chat'} to start.`);

@@ -3,6 +3,7 @@ file: voice-and-style
 status: template        # template | draft | complete
 last_updated: null
 word_budget: 500
+sources: []          # files in context-kit/sources/ this file was built from
 ---
 
 # Voice & Style

@@ -3,6 +3,7 @@ file: product-context
 status: template        # template | draft | complete
 last_updated: null
 word_budget: 700
+sources: []          # files in context-kit/sources/ this file was built from
 ---
 
 # Product Context

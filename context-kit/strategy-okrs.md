@@ -3,6 +3,7 @@ file: strategy-okrs
 status: template        # template | draft | complete
 last_updated: null
 word_budget: 600
+sources: []          # files in context-kit/sources/ this file was built from
 ---
 
 # Strategy & OKRs

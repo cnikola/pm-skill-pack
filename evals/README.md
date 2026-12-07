@@ -8,6 +8,7 @@ Every skill is tested against the same three inputs, all about a **fictional** p
 | `_fixtures/prd-vague.md` | Three-sentence idea | **Input Gate fires**: asks 2–3 targeted questions, produces no report |
 | `_fixtures/spec-technical.md` | Dense technical spec | Handles depth; respects PCI/SCA/EU-residency constraints |
 | `_fixtures/company-handbook.md` | Source docs for onboarding | Context Generator extracts all four context files from it |
+| `_fixtures/company-handbook-v2.md` | Same handbook with Pro £14 and Agency MRR target £300k | Replace mode: diff shows exactly those 2 changes; manual notes survive |
 
 ## Protocol
 
