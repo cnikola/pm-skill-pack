@@ -1,6 +1,6 @@
 ---
 name: product-agent
-version: 2.0.0
+version: 2.0.1
 trigger: pm
 title: Product Agent
 category: core
@@ -45,7 +45,7 @@ Status: **missing** / **template** (= missing) / **draft** (usable) / **complete
 ### Stage 2: Understand the choice
 6. Map the reply to one workflow; confirm free-text matches in one line. If two fit, offer both; if none, say so and show the list.
 7. **Context requests** (option 0, "here's our new strategy", "that persona is wrong") go to {{skill:context-generator}} in the matching mode (Review, Add, Replace, Remove, Edit).
-8. **Switch track:** confirm, update journey. Moving 0-to-1 → 1-to-N is **graduation**: run the context generator to build strategy-okrs from validation-goals, log the decision in journey.
+8. **Switch track:** confirm first. Moving 0-to-1 → 1-to-N is **graduation**: run the context generator to build strategy-okrs from validation-goals, and change journey's track **only after** strategy-okrs is saved; if not approved, stay on 0-to-1. Log the decision.
 9. **Skipping stages** on 0-to-1 is allowed: mark skipped stages ⤼ in journey and say what the skipped stage would have produced.
 
 ### Stage 3: Just-in-time context
