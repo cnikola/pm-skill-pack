@@ -47,7 +47,7 @@ npm run build
 node scripts/install.js --target claude --dir /path/to/your/project
 ```
 
-Then open that project in Claude Code and type `/pm`. Use `--target cursor` for Cursor, then type `@pm` in chat. Installing never overwrites `context-kit/` files you've already filled.
+Add `--allow-writes` to let the agent save context and artefacts without permission prompts (see [Permissions and file formats](#permissions-and-file-formats)). Then open that project in Claude Code and type `/pm`. Use `--target cursor` for Cursor, then type `@pm` in chat. Installing never overwrites `context-kit/` files you've already filled.
 
 **Custom GPT or Claude Project:** paste `dist/chat-assistant/instructions.md` into the instructions, and upload everything in `dist/chat-assistant/knowledge/` as knowledge. These platforms can't write files, so the Context Generator prints the files for you to re-upload.
 
@@ -88,7 +88,7 @@ Every change shows a summary of what was added, changed and removed before anyth
 - skills that save files: `Edit(context-kit/**)` and/or `Edit(artefacts/**)`;
 - skills that read your documents: `Bash(python3 ${CLAUDE_SKILL_DIR}/extract_text.py *)`.
 
-`allowed-tools` *pre-approves* these tools; it doesn't restrict the skill to them. Pre-approval only lasts for the turn in which the skill is invoked. The agent always asks before saving, so the save usually happens in a later turn, and Claude Code shows a permission prompt then. To save without prompts, add these rules to your project's `.claude/settings.json` (Claude Code applies project rules once you've trusted the folder):
+`allowed-tools` *pre-approves* these tools; it doesn't restrict the skill to them. Pre-approval only lasts for the turn in which the skill is invoked. The agent always asks before saving, so the save usually happens in a later turn, and Claude Code shows a permission prompt then. To save without prompts, install with `--allow-writes`. It adds the rules below to your project's `.claude/settings.json`, and keeps any settings you already have. You can also add them by hand. Claude Code applies project rules once you've trusted the folder:
 
 ```json
 {

@@ -1,17 +1,23 @@
 #!/usr/bin/env node
 // Installs the built pack into a project.
-// Usage: node scripts/install.js --target claude|cursor --dir <project-path>
+// Usage: node scripts/install.js --target claude|cursor --dir <project-path> [--allow-writes]
 // Existing context-kit files are never overwritten (they hold the user's context).
+// --allow-writes (Claude Code only, opt-in): adds permission rules to the project's
+// .claude/settings.json so saving to context-kit/ and artefacts/ doesn't prompt.
 const fs = require('fs');
 const path = require('path');
 
 const argv = process.argv.slice(2);
 const args = {};
-argv.forEach((a, i) => { if (a.startsWith('--')) args[a.slice(2)] = argv[i + 1]; });
+argv.forEach((a, i) => {
+  if (!a.startsWith('--')) return;
+  const next = argv[i + 1];
+  args[a.slice(2)] = next === undefined || next.startsWith('--') ? true : next;
+});
 const target = args.target;
 const dir = args.dir && path.resolve(args.dir);
 if (!['claude', 'cursor'].includes(target) || !dir) {
-  console.error('Usage: node scripts/install.js --target claude|cursor --dir <project-path>');
+  console.error('Usage: node scripts/install.js --target claude|cursor --dir <project-path> [--allow-writes]');
   process.exit(1);
 }
 
@@ -35,5 +41,39 @@ for (const rel of fs.readdirSync(ctxSrc, { recursive: true })) {
   fs.mkdirSync(path.dirname(to), { recursive: true });
   if (fs.existsSync(to)) console.log(`  • kept existing context-kit/${rel}`);
   else { fs.copyFileSync(from, to); console.log(`  • added context-kit/${rel} (template)`); }
+}
+
+// Opt-in: pre-approve the pack's own writes for every turn, not just the turn a skill starts.
+// Merges into existing settings; never removes or changes rules that are already there.
+const ALLOW_RULES = [
+  'Edit(context-kit/**)',
+  'Edit(artefacts/**)',
+  'Skill',
+  'Bash(python3 .claude/skills/*/extract_text.py *)',
+];
+if (args['allow-writes'] && target !== 'claude') {
+  console.log('\n  • --allow-writes only applies to Claude Code; ignored for Cursor.');
+} else if (args['allow-writes']) {
+  const file = path.join(dir, '.claude', 'settings.json');
+  let settings = {};
+  let ok = true;
+  if (fs.existsSync(file)) {
+    try { settings = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) {
+      ok = false;
+      console.error(`\n✘ ${file} is not valid JSON (${e.message}); left it unchanged.`);
+      console.error('  Fix it, or add the rules by hand (see README, "Permissions and file formats").');
+    }
+  }
+  if (ok) {
+    settings.permissions = settings.permissions || {};
+    const allow = (settings.permissions.allow = settings.permissions.allow || []);
+    const added = ALLOW_RULES.filter((r) => !allow.includes(r));
+    allow.push(...added);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, JSON.stringify(settings, null, 2) + '\n');
+    console.log(`\n✔ Permission rules → ${file}`);
+    ALLOW_RULES.forEach((r) => console.log(`  • ${added.includes(r) ? 'added' : 'already there'} ${r}`));
+    console.log('  Claude Code applies project rules once you trust this folder (it asks the first time you open it).');
+  }
 }
 console.log(`\nDone. Open the project in ${target === 'claude' ? 'Claude Code and type /pm' : 'Cursor and type @pm in chat'} to start.`);
