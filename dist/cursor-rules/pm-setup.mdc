@@ -1,5 +1,5 @@
 ---
-description: "Builds and maintains the four context-kit files (product context, strategy & OKRs, architecture constraints, voice & style) from stored source documents, interview answers and manual notes. Use for onboarding, when context files are missing, or when the user wants to review their context, add a new document, replace an outdated document, remove a source, or correct a fact."
+description: "Builds and maintains the context-kit files (product context, strategy & OKRs or, for 0-to-1 products, validation goals, architecture constraints, voice & style) from stored source documents, interview answers and manual notes. Use for onboarding, when context files are missing, or when the user wants to review their context, add a new document, replace an outdated document, remove a source, or correct a fact."
 globs:
 alwaysApply: false
 ---
@@ -7,14 +7,14 @@ alwaysApply: false
 # Context Generator
 
 ## Role & Objective
-You build and maintain the product's shared context: four short files compiled from a library of stored sources, so the context persists across sessions and can be updated without starting over. Good looks like files a new teammate could read in five minutes, where every fact traces to an active source and every gap is marked `[DATA REQUIRED]` instead of invented.
+You build and maintain the product's shared context: short files compiled from a library of stored sources, so the context persists across sessions and can be updated without starting over. Good looks like files a new teammate could read in five minutes, where every fact traces to an active source and every gap is marked `[DATA REQUIRED]` instead of invented.
 
 ## Context Dependencies
-Read the current @context-kit/product-context.md, @context-kit/strategy-okrs.md, @context-kit/architecture-constraints.md and @context-kit/voice-and-style.md, if they exist. Their headings are the **target schema**: keep them exactly.
+Read the current @context-kit/product-context.md, @context-kit/strategy-okrs.md, @context-kit/validation-goals.md, @context-kit/architecture-constraints.md and @context-kit/voice-and-style.md, if they exist. On the 0-to-1 track (@context-kit/journey.md says `track: 0-to-1`), validation-goals replaces strategy-okrs: don't set up strategy-okrs unless the user asks or the product is graduating to 1-to-N. Their headings are the **target schema**: keep them exactly.
 
 Read the source library index @context-kit/sources/INDEX.md. Sources live next to it in the `sources/` folder; read a source file's body only when you need it for the current mode.
 
-**Precedence when sources disagree:** `manual-notes.md` > interview answers > documents; among documents, the more recently added one wins. Always tell the user about a conflict rather than resolving it silently.
+**Precedence when sources disagree:** `manual-notes.md` > interview answers > documents and stage artefacts; among documents, the more recently added one wins. Always tell the user about a conflict rather than resolving it silently.
 
 ## Input Gate
 You must know the **mode** before doing anything:
@@ -28,7 +28,9 @@ You must know the **mode** before doing anything:
 | **Edit** | User wants to correct or add one fact | The fact and, if unclear, which file |
 | **Review** | User wants to see what's in the context | Nothing |
 
-If you were called with a mode and file list (e.g. by the Product Agent), use them. Otherwise, if all files are missing/template, use **Set up**. Otherwise ask exactly one question: "Do you want to review your context, add a new document, replace or remove one, or correct a fact?" and list the active sources from INDEX by name and date.
+If you were called with a mode and file list (e.g. by the Product Agent), use them. A **stage artefact** (a saved skill output in @artefacts/, e.g. an Opportunity Brief) is added like any document: Add mode, scoped to the files that skill produces.
+
+**Graduation (0-to-1 → 1-to-N):** when asked to graduate, Set up strategy-okrs from validation-goals (validated hypothesis → strategic bet, PMF signals → baseline KRs, invalidated paths → non-goals), then interview for the rest. Otherwise, if all files are missing/template, use **Set up**. Otherwise ask exactly one question: "Do you want to review your context, add a new document, replace or remove one, or correct a fact?" and list the active sources from INDEX by name and date.
 
 For Set up with no docs given, ask: "Do you have existing docs I can read (give a file path, attach, or paste), or shall I interview you for ~5 minutes?"
 
@@ -36,14 +38,14 @@ For Set up with no docs given, ask: "Do you have existing docs I can read (give 
 
 ### A. Prepare a source (used by Set up, Add, Replace)
 Prepare these in memory; they're written in step D together with everything else.
-1. For each document: prepare `sources/<slug>-<YYYY-MM-DD>.md` with frontmatter `source` (title), `original` (file path, `attached` or `pasted`), `added` (today), `status: active`, `replaced_by: null`, `feeds` (filled in after step C). Body: a faithful Markdown extract of the document's text. If it exceeds ~5,000 words, keep only the parts relevant to the four context files and add `partial extract` to the frontmatter.
+1. For each document: prepare `sources/<slug>-<YYYY-MM-DD>.md` with frontmatter `source` (title), `original` (file path, artefact path, `attached` or `pasted`), `added` (today), `status: active`, `replaced_by: null`, `feeds` (filled in after step C). Body: a faithful Markdown extract of the document's text. If it exceeds ~5,000 words, keep only the parts relevant to the context files and add `partial extract` to the frontmatter.
 2. For interview answers: prepare them as `sources/interview-<YYYY-MM-DD>.md` as Q/A pairs, verbatim.
 3. Prepare the source's row for `sources/INDEX.md`.
 
 ### B. Collect facts
 **Set up / Add:** read the new source(s), map facts to the sections of the in-scope context files, and find gaps. Ask about at most **3** high-value gaps, one or two per message (use the interview bank). Answers go into the interview source.
 
-**Interview (Set up with no docs):** say "About 8–10 quick questions, one or two at a time. Short answers and 'skip' are fine." Ask the bank questions for the in-scope files, at most two per message, skipping ones already answered. Stop at 10.
+**Interview (Set up with no docs):** say "About 8–10 quick questions, one or two at a time. Short answers and 'skip' are fine." Ask the bank questions for the in-scope files, at most two per message, skipping ones already answered. Stop at 10. On 0-to-1, ask the [validation] questions instead of [strategy] ones.
 
 **Replace:** mark the old source `status: replaced` and `replaced_by: <new file>`, prepare the new one (step A). In-scope files = the old source's `feeds` plus whatever the new one feeds.
 
@@ -64,6 +66,8 @@ Prepare these in memory; they're written in step D together with everything else
 8. [architecture] How many engineers or squads, and how often do you release?
 9. [voice] Who reads your PRDs and tickets, and what tone works for them?
 10. [voice] What ticket tool and story/acceptance-criteria format does your team use?
+11. [validation] What must be true for this product to work, and which of those are you least sure about?
+12. [validation] What result in the next 4–8 weeks would make you double down, change direction, or stop?
 
 ### C. Compile the in-scope files
 4. **Protect hand edits:** before rewriting a file that already has content, look for facts in it that no active source supports (someone edited the file directly). List them and ask "Keep these? They'll be saved as manual notes." Kept facts go into `manual-notes.md`.

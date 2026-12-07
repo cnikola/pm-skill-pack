@@ -18,5 +18,8 @@ Every skill is tested against the same three inputs, all about a **fictional** p
 4. A skill ships when **every** run scores ≥ 80% and the hard-fail checks pass on all 3 runs.
 5. If it fails: tighten the skill's **Input Gate** or **Anti-Patterns** (not the rubric), bump its `version`, and re-run.
 
+## 0-to-1 fixtures (`_fixtures/0-to-1/`, fictional product "Pantrylog")
+`idea-note.md` (stage 1) → `interviews.md` (stage 2) → `experiment-results.md` (stage 3, record mode) → `beta-results.md` (stage 6, decide mode). Rubrics in `opportunity-framer/`, `assumption-designer/`, `mvp-scoper/`, `beta-launch-planner/`; journey scenarios in `product-agent/scenarios-0-to-1.md`.
+
 ## Product Agent routing checks (`product-agent/scenarios.md`)
 Run these conversationally after `/pm` to check routing and just-in-time onboarding.

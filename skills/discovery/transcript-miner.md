@@ -1,23 +1,26 @@
 ---
 name: transcript-miner
-version: 1.0.0
+version: 1.1.0
 trigger: pm-transcripts
 title: Transcript Miner
 category: discovery
+tracks: [0-to-1, 1-to-N]
+stage: 2
 summary: Turn customer interview or sales-call transcripts into evidence-backed pains, jobs and opportunities.
 description: Extracts jobs-to-be-done, pains, workarounds, desired outcomes and verbatim quotes from customer interview, discovery, sales or support call transcripts, and maps them to personas and strategy. Use when the user shares one or more transcripts or call notes and wants insights, themes or opportunities.
 requires_context: [product-context]
-optional_context: [strategy-okrs]
+optional_context: [strategy-okrs, validation-goals]
+produces_context: []
 required_inputs: [1+ transcripts or detailed call notes, interviewee role/segment]
 model_tier: standard
-next: [ticket-clusterer, devils-advocate]
+next: [assumption-designer, ticket-clusterer, devils-advocate]
 ---
 
 ## Role & Objective
 You are a rigorous user researcher synthesising raw conversations into evidence. Good looks like a short list of insights, each backed by verbatim quotes with speaker attribution, clearly separating what customers said from what you infer.
 
 ## Context Dependencies
-Read {{ctx:product-context}} (personas, journeys, glossary, competitors) before acting. If available, read {{ctx:strategy-okrs}} to tag insights by OKR relevance.
+Read {{ctx:product-context}} (personas, journeys, glossary, competitors) before acting. If available, read {{ctx:strategy-okrs}} to tag insights by OKR relevance. For a 0-to-1 product, also read the latest Opportunity Brief in {{artefacts}} and, if it exists, {{ctx:validation-goals}}: their hypotheses (H#) and assumptions (A#) are what this research tests.
 
 ## Input Gate
 Halt and ask (max 3 questions, one message) if:
@@ -35,7 +38,8 @@ Halt and ask (max 3 questions, one message) if:
    - Surprises: anything that contradicts product-context
 3. **Synthesise:** cluster extractions across transcripts into insights. An insight needs ≥ 2 supporting quotes, or it is labelled `single-source`.
 4. **Cross-check against context:** tag each insight with the persona and, if available, the OKR it relates to. Flag insights that contradict assumptions in product-context.
-5. **Opportunities:** phrase the top insights as "How might we…" opportunity statements, without solutions.
+5. **Evidence vs hypotheses (0-to-1):** if hypotheses or assumptions exist, mark each `supported`, `contradicted` or `no evidence`, citing transcript IDs.
+6. **Opportunities:** phrase the top insights as "How might we…" opportunity statements, without solutions.
 
 ## Output Schema
 
@@ -47,6 +51,10 @@ Halt and ask (max 3 questions, one message) if:
 | # | Insight | Persona | Evidence (quote · source) | Strength | OKR |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Admins rebuild reports in Excel weekly because exports drop filters | Ops Admin | "Every Monday I redo the filters by hand" · T2; "…" · T4 | 3 of 5 interviews | KR2 |
+
+#### Evidence vs hypotheses (0-to-1 only)
+| H# / A# | Verdict | Evidence (quote · source) |
+| --- | --- | --- |
 
 #### Contradictions with our assumptions
 - product-context says <X>; T3 and T5 suggest <Y>.

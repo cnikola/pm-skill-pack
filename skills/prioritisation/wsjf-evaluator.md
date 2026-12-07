@@ -4,9 +4,11 @@ version: 1.0.0
 trigger: pm-wsjf
 title: WSJF Evaluator
 category: prioritisation
+tracks: [1-to-N]
 summary: Score and rank a backlog with Weighted Shortest Job First, with every score justified against your OKRs.
 description: Scores a list of initiatives, epics or features using WSJF (business value, time criticality, risk reduction/opportunity enablement, job size), justifies each score against strategy and constraints, and returns a ranked backlog. Use when the user needs to prioritise, rank, or sequence a backlog or roadmap candidates.
 requires_context: [strategy-okrs, architecture-constraints]
+produces_context: []
 optional_context: [product-context]
 required_inputs: [list of 3+ items with a short description each]
 model_tier: reasoning

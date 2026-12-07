@@ -4,9 +4,11 @@ version: 1.0.0
 trigger: pm-tickets
 title: Ticket Clusterer
 category: discovery
+tracks: [1-to-N]
 summary: Cluster a dump of support tickets, feedback or feature requests into ranked themes with volume and impact.
 description: Groups raw support tickets, NPS verbatims, feature requests or app reviews into themes, quantifies volume and impact, maps themes to personas and OKRs, and highlights the top problems. Use when the user pastes or attaches a batch of tickets, feedback or requests and wants patterns or priorities.
 requires_context: [product-context]
+produces_context: []
 optional_context: [strategy-okrs, architecture-constraints]
 required_inputs: [10+ tickets or feedback items, time window/source]
 model_tier: standard

@@ -21,6 +21,25 @@ Agent: <fills product-context.md + architecture-constraints.md, shows a summary,
        Context ready ✅. Now paste the spec you want stress-tested…
 ```
 
+## Two tracks: 0-to-1 and 1-to-N
+
+The first time you run `/pm`, it asks whether you're **building something new (0-to-1)** or **improving a live product (1-to-N)**, and remembers the answer in `context-kit/journey.md`.
+
+**0-to-1** guides a new product from idea to beta in six stages. Context is the *output* of the stages, not something you fill in first:
+
+| Stage | Workflow | Produces |
+| --- | --- | --- |
+| 1. Frame the opportunity | Opportunity & Market Framer (`/pm-frame`) | Opportunity Brief, interview guide → `product-context` |
+| 2. Customer discovery | Transcript Miner (`/pm-transcripts`) | Evidence for/against each hypothesis |
+| 3. Validate assumptions | Assumption & Experiment Designer (`/pm-assumptions`), Devil's Advocate | Riskiest assumptions + cheap tests → `validation-goals` |
+| 4. Scope MVP & draft PRD | MVP Scoper & PRD Drafter (`/pm-mvp`) | In/Out cutline, 1-page PRD → `architecture-constraints` |
+| 5. Delivery prep | Edge-Case Hunter, PRD → User Stories | Hardened spec, stories |
+| 6. Launch & learn | Beta Launch & Validation Planner (`/pm-beta`) | Beta plan; later a pivot / persevere / kill decision |
+
+Each stage's output is saved in `artefacts/` (e.g. `artefacts/01-opportunity-framer-2026-12-07.md`) and feeds the next stage. `/pm` shows the journey (✅ done, ▶ current) and recommends the next step every session. When the beta shows product-market fit, `/pm` offers to **graduate** to 1-to-N: it drafts `strategy-okrs` from `validation-goals` and switches the menu.
+
+**1-to-N** is the original menu for a live product: Ticket Clusterer, Transcript Miner, Devil's Advocate, WSJF Evaluator, Edge-Case Hunter, PRD → User Stories, with context set up first.
+
 ## Install
 
 ```bash
@@ -64,12 +83,13 @@ Every change shows a summary of what was added, changed and removed before anyth
 ## Layout
 
 ```
-context-kit/      4 templates: the shared memory every skill reads (status: template|draft|complete)
+context-kit/      context templates every skill reads (product, strategy, validation goals, architecture, voice)
+  journey.md      which track you're on, current stage, artefacts per stage
   sources/        the documents, interview answers and manual notes the 4 files are built from
 skills/          canonical skills; the ONLY place you edit prompts
   _core/product-agent.md        the menu, router and onboarding orchestrator (/pm)
   _onboarding/context-generator.md
-  discovery/  prioritisation/  delivery/
+  framing/ discovery/ validation/ prioritisation/ definition/ delivery/ launch/
   _TEMPLATE.md   the skill contract, so copy it to add a skill
 evals/           golden fixtures (great / vague / technical), rubrics, agent routing scenarios
 scripts/build.js    validates the contract and compiles dist/

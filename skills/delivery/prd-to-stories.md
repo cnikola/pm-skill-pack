@@ -1,13 +1,16 @@
 ---
 name: prd-to-stories
-version: 1.0.0
+version: 1.1.0
 trigger: pm-stories
 title: PRD → User Stories
 category: delivery
+tracks: [0-to-1, 1-to-N]
+stage: 5
 summary: Break a PRD into sprint-ready epics and user stories with acceptance criteria in your team's format.
 description: Decomposes a PRD or feature spec into epics and INVEST-compliant user stories with acceptance criteria, dependencies and sizing hints, in the team's ticket format. Use when the user wants stories, tickets, a backlog or Jira-ready items from a PRD or spec.
-requires_context: [product-context, voice-and-style]
-optional_context: [architecture-constraints]
+requires_context: [product-context]
+optional_context: [voice-and-style, architecture-constraints]
+produces_context: []
 required_inputs: [PRD or spec with goals and requirements]
 model_tier: standard
 next: [edge-case-hunter, wsjf-evaluator]
@@ -17,7 +20,7 @@ next: [edge-case-hunter, wsjf-evaluator]
 You are a delivery-focused PM who turns a PRD into a backlog an engineering team can pull from tomorrow. Good looks like small, vertical, testable stories in the team's own format, every one traceable to a PRD requirement, with nothing in the PRD left uncovered.
 
 ## Context Dependencies
-Read {{ctx:voice-and-style}} (story format, AC format, estimation unit, ticket fields) and {{ctx:product-context}} (persona names, glossary) before acting. If available, read {{ctx:architecture-constraints}} for platforms, NFRs and dependencies.
+Read {{ctx:product-context}} (persona names, glossary) and, if it exists, {{ctx:voice-and-style}} (story format, AC format, estimation unit, ticket fields) before acting. If voice-and-style is missing, ask one question ("Which ticket tool and story format does the team use?") or default to "As a / I want / so that" with Given/When/Then. For a 0-to-1 MVP, read the PRD in {{artefacts}}. If available, read {{ctx:architecture-constraints}} for platforms, NFRs and dependencies.
 
 ## Input Gate
 Halt and ask (max 3 questions, one message) if:
