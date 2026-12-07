@@ -30,6 +30,8 @@ Halt and ask (max 3 questions, one message) if:
 
 A one-paragraph idea that answers who + problem is enough to proceed.
 
+**Files:** {{fileformats}}
+
 ## Execution Steps
 1. **Restate** the idea in one sentence: `<who> struggles to <job> because <obstacle>, today they <workaround>.`
 2. **Problem statement:** who, the struggling moment (when it happens), consequence (cost, time, risk, emotion), frequency, and current alternatives. Mark each part `stated` (from the user) or `hypothesis`.

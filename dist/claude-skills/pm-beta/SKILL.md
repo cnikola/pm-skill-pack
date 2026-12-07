@@ -1,6 +1,7 @@
 ---
 name: pm-beta
 description: "Plans a beta or early-adopter launch for a new product (cohort, recruitment, onboarding messages, instrumentation, north-star and PMF signals, explicit pivot/persevere/kill criteria and decision date), and later evaluates beta results against those criteria to recommend a decision. Use when an MVP is about to ship to first users, or when beta results are in."
+allowed-tools: Read Glob Grep Skill Bash(python3 ${CLAUDE_SKILL_DIR}/extract_text.py *)
 ---
 
 # Beta Launch & Validation Planner
@@ -20,6 +21,8 @@ Halt and ask (max 3 questions, one message) if:
 - Plan mode and there's no MVP scope or PRD. Suggest the MVP Scoper first.
 - Plan mode and the launch date or available cohort size is unknown. ("When do you want first users in, and roughly how many can you reach?")
 - Decide mode and results are missing numbers for the agreed criteria. ("What were <metric> and <metric> at the decision date?")
+
+**Files:** Read opens text, Markdown, CSV, PDF and image files directly. For `.docx`, `.pptx` or `.xlsx`, run the converter bundled with this skill as exactly `python3 ${CLAUDE_SKILL_DIR}/extract_text.py <file>` (one command, no `cd`, no quotes), and work from its output. If that fails, or for other formats (Keynote, Pages, links to online docs), ask the user to export a PDF or paste the text. Never install software to read a file.
 
 ## Execution Steps
 

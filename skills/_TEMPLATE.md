@@ -12,6 +12,7 @@ requires_context: [product-context, architecture-constraints]
 requires_one_of: [strategy-okrs, validation-goals]   # optional: at least one must be filled
 optional_context: [voice-and-style]
 produces_context: []                # context files this skill's output feeds (saved via the context generator)
+writes: []                          # folders this skill writes to itself: context-kit and/or artefacts (pre-approved in Claude Code)
 required_inputs: [draft spec, target user]
 model_tier: standard                # fast | standard | reasoning
 next: [prd-to-stories]              # skills to offer after this one finishes
@@ -25,6 +26,7 @@ Tokens rendered per platform by scripts/build.js:
   {{ctx:<file>}}    → path / mention of a context-kit file
   {{skill:<name>}}  → how to invoke another skill on that platform
   {{artefacts}}     → where saved stage outputs live (artefacts/ folder)
+  {{fileformats}}   → how to read user files, incl. .docx/.pptx/.xlsx (bundles tools/extract_text.py)
   {{catalog}}       → generated menu of all skills (product-agent only)
 -->
 

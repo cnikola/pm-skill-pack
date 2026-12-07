@@ -1,6 +1,7 @@
 ---
 name: pm-setup
 description: "Builds and maintains the context-kit files (product context, strategy & OKRs or, for 0-to-1 products, validation goals, architecture constraints, voice & style) from stored source documents, interview answers and manual notes. Use for onboarding, when context files are missing, or when the user wants to review their context, add a new document, replace an outdated document, remove a source, or correct a fact."
+allowed-tools: Read Glob Grep Skill Edit(context-kit/**) Bash(python3 ${CLAUDE_SKILL_DIR}/extract_text.py *)
 ---
 
 # Context Generator
@@ -37,7 +38,8 @@ For Set up with no docs given, ask: "Do you have existing docs I can read (give 
 
 ### A. Prepare a source (used by Set up, Add, Replace)
 Prepare these in memory; they're written in step D together with everything else.
-1. For each document: prepare `sources/<slug>-<YYYY-MM-DD>.md` with frontmatter `source` (title), `original` (file path, artefact path, `attached` or `pasted`), `added` (today), `status: active`, `replaced_by: null`, `feeds` (filled in after step C). Body: a faithful Markdown extract of the document's text. If it exceeds ~5,000 words, keep only the parts relevant to the context files and add `partial extract` to the frontmatter.
+1. **Reading files:** Read opens text, Markdown, CSV, PDF and image files directly. For `.docx`, `.pptx` or `.xlsx`, run the converter bundled with this skill as exactly `python3 ${CLAUDE_SKILL_DIR}/extract_text.py <file>` (one command, no `cd`, no quotes), and work from its output. If that fails, or for other formats (Keynote, Pages, links to online docs), ask the user to export a PDF or paste the text. Never install software to read a file.
+   For each document: prepare `sources/<slug>-<YYYY-MM-DD>.md` with frontmatter `source` (title), `original` (file path, artefact path, `attached` or `pasted`), `added` (today), `status: active`, `replaced_by: null`, `feeds` (filled in after step C). Body: a faithful Markdown extract of the document's text. If it exceeds ~5,000 words, keep only the parts relevant to the context files and add `partial extract` to the frontmatter.
 2. For interview answers: prepare them as `sources/interview-<YYYY-MM-DD>.md` as Q/A pairs, verbatim.
 3. Prepare the source's row for `sources/INDEX.md`.
 

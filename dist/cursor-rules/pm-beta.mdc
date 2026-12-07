@@ -22,6 +22,8 @@ Halt and ask (max 3 questions, one message) if:
 - Plan mode and the launch date or available cohort size is unknown. ("When do you want first users in, and roughly how many can you reach?")
 - Decide mode and results are missing numbers for the agreed criteria. ("What were <metric> and <metric> at the decision date?")
 
+**Files:** You can read text, Markdown, CSV and PDF files directly. For `.docx`, `.pptx` or `.xlsx`, run `python3 .cursor/rules/pm-tools/extract_text.py <file>` in the terminal and work from its output. If that fails, or for other formats, ask the user to export a PDF or paste the text. Never install software to read a file.
+
 ## Execution Steps
 
 ### Plan mode

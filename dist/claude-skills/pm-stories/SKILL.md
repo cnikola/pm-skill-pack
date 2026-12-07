@@ -1,6 +1,7 @@
 ---
 name: pm-stories
 description: "Decomposes a PRD or feature spec into epics and INVEST-compliant user stories with acceptance criteria, dependencies and sizing hints, in the team's ticket format. Use when the user wants stories, tickets, a backlog or Jira-ready items from a PRD or spec."
+allowed-tools: Read Glob Grep Skill
 ---
 
 # PRD → User Stories

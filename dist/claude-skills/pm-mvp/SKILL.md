@@ -1,6 +1,7 @@
 ---
 name: pm-mvp
 description: "Turns validated learnings into a minimum viable product scope with an explicit In/Out cutline, drafts a concise one-page PRD with happy path, requirements and success/kill metrics, and proposes initial technical boundaries. Use in a 0-to-1 product once the core assumptions have some evidence and the team needs to decide what to build first."
+allowed-tools: Read Glob Grep Skill
 ---
 
 # MVP Scoper & PRD Drafter

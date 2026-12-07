@@ -10,6 +10,7 @@ description: Entry point for the PM Skill Pack. Use when the user says /pm, asks
 requires_context: []
 optional_context: [product-context, strategy-okrs, validation-goals, architecture-constraints, voice-and-style, journey]
 produces_context: []
+writes: [context-kit, artefacts]
 required_inputs: []
 model_tier: standard
 next: []

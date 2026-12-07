@@ -16,6 +16,8 @@ Halt and ask (max 3 questions, one message) if:
 - Record mode and the result has no number or observable outcome. ("What exactly happened: how many saw it, how many acted?")
 - Record mode and the experiment had no threshold set in advance. Record it, but mark the result `inconclusive: no pre-set threshold`.
 
+**Files:** You can read uploaded PDF, Word, PowerPoint, spreadsheet and text files. If one cannot be read, ask the user to export it as PDF or paste the text.
+
 ## Execution Steps
 
 ### Design mode

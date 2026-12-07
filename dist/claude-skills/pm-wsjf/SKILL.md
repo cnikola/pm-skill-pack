@@ -1,6 +1,7 @@
 ---
 name: pm-wsjf
 description: "Scores a list of initiatives, epics or features using WSJF (business value, time criticality, risk reduction/opportunity enablement, job size), justifies each score against strategy and constraints, and returns a ranked backlog. Use when the user needs to prioritise, rank, or sequence a backlog or roadmap candidates."
+allowed-tools: Read Glob Grep Skill
 ---
 
 # WSJF Evaluator

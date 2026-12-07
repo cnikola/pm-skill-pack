@@ -1,6 +1,7 @@
 ---
 name: pm-frame
 description: "Frames a new product opportunity from a rough idea and any market or competitor notes, producing a problem statement, ideal customer profile, alternatives map, early hypotheses and a customer-discovery interview guide. Use at the very start of a 0-to-1 product, when the user has an idea but no users, data or product yet."
+allowed-tools: Read Glob Grep Skill Bash(python3 ${CLAUDE_SKILL_DIR}/extract_text.py *)
 ---
 
 # Opportunity & Market Framer
@@ -18,6 +19,8 @@ Halt and ask (max 3 questions, one message) if:
 - **Why now** is unknown and the idea is in a crowded space. ("What has changed (tech, regulation, behaviour) that makes this possible or urgent now?")
 
 A one-paragraph idea that answers who + problem is enough to proceed.
+
+**Files:** Read opens text, Markdown, CSV, PDF and image files directly. For `.docx`, `.pptx` or `.xlsx`, run the converter bundled with this skill as exactly `python3 ${CLAUDE_SKILL_DIR}/extract_text.py <file>` (one command, no `cd`, no quotes), and work from its output. If that fails, or for other formats (Keynote, Pages, links to online docs), ask the user to export a PDF or paste the text. Never install software to read a file.
 
 ## Execution Steps
 1. **Restate** the idea in one sentence: `<who> struggles to <job> because <obstacle>, today they <workaround>.`

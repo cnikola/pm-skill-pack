@@ -20,6 +20,8 @@ Halt and ask (max 3 questions, one message) if:
 
 A one-paragraph idea that answers who + problem is enough to proceed.
 
+**Files:** You can read text, Markdown, CSV and PDF files directly. For `.docx`, `.pptx` or `.xlsx`, run `python3 .cursor/rules/pm-tools/extract_text.py <file>` in the terminal and work from its output. If that fails, or for other formats, ask the user to export a PDF or paste the text. Never install software to read a file.
+
 ## Execution Steps
 1. **Restate** the idea in one sentence: `<who> struggles to <job> because <obstacle>, today they <workaround>.`
 2. **Problem statement:** who, the struggling moment (when it happens), consequence (cost, time, risk, emotion), frequency, and current alternatives. Mark each part `stated` (from the user) or `hypothesis`.

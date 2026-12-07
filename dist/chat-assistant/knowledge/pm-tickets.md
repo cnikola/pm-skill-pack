@@ -12,6 +12,8 @@ Halt and ask (max 3 questions, one message) if:
 - The **source and time window** are unknown. ("Where are these from (Zendesk, NPS, app store) and over what period?")
 - Items have no IDs and there are more than 50. Proceed, but assign IDs in order (#1…) and tell the user.
 
+**Files:** You can read uploaded PDF, Word, PowerPoint, spreadsheet and text files. If one cannot be read, ask the user to export it as PDF or paste the text.
+
 ## Execution Steps
 1. **Normalise:** assign IDs if missing; note available fields (date, plan, segment, CSAT). Drop exact duplicates and spam; report how many.
 2. **First-pass themes:** read all items and draft themes phrased as user problems, not features ("Can't find past invoices", not "Invoice search").
