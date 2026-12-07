@@ -8,9 +8,11 @@ const ROOT = path.resolve(__dirname, '..');
 const SKILLS = path.join(ROOT, 'skills');
 const CTX = path.join(ROOT, 'context-kit');
 const DIST = path.join(ROOT, 'dist');
-const CATEGORIES = ['onboarding', 'discovery', 'prioritisation', 'delivery'];
+const CATEGORIES = ['onboarding', 'framing', 'discovery', 'validation', 'prioritisation', 'definition', 'delivery', 'launch'];
+const TRACKS = ['0-to-1', '1-to-N'];
+const STAGES = { 1: 'Frame the opportunity', 2: 'Customer discovery', 3: 'Validate assumptions', 4: 'Scope MVP & draft PRD', 5: 'Delivery prep', 6: 'Launch & learn' };
 const REQUIRED_KEYS = ['name', 'version', 'trigger', 'title', 'category', 'summary', 'description',
-  'requires_context', 'optional_context', 'required_inputs', 'model_tier', 'next'];
+  'tracks', 'requires_context', 'optional_context', 'produces_context', 'required_inputs', 'model_tier', 'next'];
 const SECTIONS = ['Role & Objective', 'Context Dependencies', 'Input Gate', 'Execution Steps',
   'Output Schema', 'Anti-Patterns'];
 const CHAT_INSTRUCTIONS_LIMIT = 8000; // Custom GPT instruction limit
@@ -57,13 +59,16 @@ for (const { file, meta, body } of skills) {
   const found = SECTIONS.map((s) => headings.indexOf(s));
   SECTIONS.forEach((s, i) => found[i] === -1 && err(`missing section "## ${s}"`));
   if (found.every((i) => i >= 0) && found.some((v, i) => i && v < found[i - 1])) err('contract sections out of order');
-  [...(meta.requires_context || []), ...(meta.optional_context || [])]
+  [...(meta.requires_context || []), ...(meta.optional_context || []), ...(meta.produces_context || []), ...(meta.requires_one_of || [])]
     .filter((c) => !contextFiles.includes(c)).forEach((c) => err(`unknown context file "${c}"`));
+  (meta.tracks || []).filter((t) => !TRACKS.includes(t)).forEach((t) => err(`unknown track "${t}"`));
+  const staged = (meta.tracks || []).includes('0-to-1') && !['core', 'onboarding'].includes(meta.category);
+  if (staged && !STAGES[meta.stage]) err('0-to-1 skills need "stage: 1–6"');
   (meta.next || []).filter((n) => !byName[n]).forEach((n) => err(`"next" references unknown skill "${n}"`));
   for (const [, kind, ref] of body.matchAll(/\{\{(\w+)(?::([\w/-]+))?\}\}/g)) {
     if (kind === 'ctx' && !ctxExists(ref)) err(`{{ctx:${ref}}} unknown context file`);
     else if (kind === 'skill' && !byName[ref]) err(`{{skill:${ref}}} unknown skill`);
-    else if (!['ctx', 'skill', 'catalog'].includes(kind)) err(`unknown token {{${kind}}}`);
+    else if (!['ctx', 'skill', 'catalog', 'artefacts'].includes(kind)) err(`unknown token {{${kind}}}`);
   }
 }
 if (errors.length) {
@@ -77,16 +82,19 @@ if (process.argv.includes('--check')) process.exit(0);
 const PLATFORMS = {
   claude: {
     ctx: (f) => `\`context-kit/${f}.md\``,
+    artefacts: 'the `artefacts/` folder',
     skill: (s) => `the \`${s.meta.trigger}\` skill (load it with the Skill tool, i.e. \`/${s.meta.trigger}\`)`,
     invoke: (s) => `\`/${s.meta.trigger}\``,
   },
   cursor: {
     ctx: (f) => `@context-kit/${f}.md`,
+    artefacts: '@artefacts/',
     skill: (s) => `the \`@${s.meta.trigger}\` rule (read \`.cursor/rules/${s.meta.trigger}.mdc\` and follow it)`,
     invoke: (s) => `\`@${s.meta.trigger}\``,
   },
   chat: {
     ctx: (f) => `the knowledge file \`${path.basename(f)}.md\``,
+    artefacts: 'earlier outputs the user pastes or uploads',
     catalogFile: 'pm-catalog.md', // keeps instructions under the Custom GPT limit
     skill: (s) => `the knowledge file \`${s.meta.trigger}.md\` (open it and follow it exactly)`,
     invoke: (s) => `\`${s.meta.trigger}.md\``,
@@ -94,22 +102,39 @@ const PLATFORMS = {
 };
 
 function catalog(p) {
-  let n = 0;
   const label = (c) => c[0].toUpperCase() + c.slice(1);
-  const short = (list) => (list || []).map((c) => c.split('-')[0]).join(', ') || '—';
-  return CATEGORIES.map((cat) => {
-    const rows = skills.filter((s) => s.meta.category === cat)
-      .sort((a, b) => a.meta.name.localeCompare(b.meta.name))
-      .map((s) => `| ${cat === 'onboarding' ? 0 : ++n} | **${s.meta.title}** | ${s.meta.summary} | ${p.invoke(s)} | ${short(s.meta.requires_context)} | ${(s.meta.required_inputs || []).join('; ') || '—'} | ${(s.meta.next || []).map((x) => byName[x].meta.title).join(', ') || '—'} |`);
-    return `**${label(cat)}**\n\n| # | Workflow | What it does | Invoke | Needs context | Needs input | Then try |\n| --- | --- | --- | --- | --- | --- | --- |\n${rows.join('\n')}`;
-  }).join('\n\n');
+  const short = (list) => (list || []).map((c) => c.split('-')[0]).join(', ');
+  const needs = (m) => [short(m.requires_context), m.requires_one_of ? `one of ${m.requires_one_of.map((c) => c.split('-')[0]).join(' or ')}` : '']
+    .filter(Boolean).join(' + ') || '—';
+  const cells = (s, onTrack) => [`**${s.meta.title}**`, s.meta.summary, p.invoke(s), needs(s.meta),
+    (s.meta.required_inputs || []).join('; ') || '—',
+    (s.meta.next || []).filter((x) => byName[x].meta.tracks.includes(onTrack)).map((x) => byName[x].meta.title).join(', ') || '—'];
+  const on = (t) => skills.filter((s) => s.meta.tracks.includes(t) && s.meta.category !== 'core');
+  const byTitle = (a, b) => a.meta.name.localeCompare(b.meta.name);
+
+  // 0-to-1: one table, ordered by lifecycle stage
+  let n = 0;
+  const zero = on('0-to-1').filter((s) => s.meta.category !== 'onboarding')
+    .sort((a, b) => a.meta.stage - b.meta.stage || byTitle(a, b))
+    .map((s) => `| ${++n} | ${s.meta.stage}. ${STAGES[s.meta.stage]} | ${cells(s, '0-to-1').slice(0, 4).join(' | ')} | ${short(s.meta.produces_context) || '—'} | ${cells(s, '0-to-1').slice(4).join(' | ')} |`);
+  const zeroTable = `### Track: 0-to-1 (new product)\n\n0 = Manage context (${p.invoke(byName['context-generator'])})\n\n| # | Stage | Workflow | What it does | Invoke | Needs context | Produces context | Needs input | Then try |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n${zero.join('\n')}`;
+
+  // 1-to-N: grouped by phase
+  n = 0;
+  const groups = CATEGORIES.map((cat) => {
+    const rows = on('1-to-N').filter((s) => s.meta.category === cat).sort(byTitle)
+      .map((s) => `| ${cat === 'onboarding' ? 0 : ++n} | ${cells(s, '1-to-N').join(' | ')} |`);
+    return rows.length ? `**${label(cat)}**\n\n| # | Workflow | What it does | Invoke | Needs context | Needs input | Then try |\n| --- | --- | --- | --- | --- | --- | --- |\n${rows.join('\n')}` : null;
+  }).filter(Boolean);
+  return `${zeroTable}\n\n### Track: 1-to-N (live product)\n\n${groups.join('\n\n')}`;
 }
 
 function render(skill, p) {
   const out = `# ${skill.meta.title}\n\n` + skill.body
     .replace(/\{\{ctx:([\w/-]+)\}\}/g, (_, f) => p.ctx(f))
     .replace(/\{\{skill:([\w-]+)\}\}/g, (_, n) => p.skill(byName[n]))
-    .replace(/\{\{catalog\}\}/g, () => (p.catalogFile ? `Read the knowledge file \`${p.catalogFile}\`: it is the menu, with each workflow's number, Invoke, Needs context, Needs input and Then try columns.` : catalog(p)));
+    .replace(/\{\{artefacts\}\}/g, () => p.artefacts)
+    .replace(/\{\{catalog\}\}/g, () => (p.catalogFile ? `Read the knowledge file \`${p.catalogFile}\`: it is the menu for both tracks, with each workflow's number, stage, Invoke, Needs context, Produces context, Needs input and Then try columns.` : catalog(p)));
   if (/\{\{/.test(out)) throw new Error(`${skill.file}: unresolved token after render`);
   return out + '\n';
 }
