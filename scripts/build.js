@@ -1,0 +1,139 @@
+#!/usr/bin/env node
+// Compiles canonical skills/ + context-kit/ into platform packages in dist/.
+// Usage: node scripts/build.js [--check]   (--check validates only, writes nothing)
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const SKILLS = path.join(ROOT, 'skills');
+const CTX = path.join(ROOT, 'context-kit');
+const DIST = path.join(ROOT, 'dist');
+const CATEGORIES = ['onboarding', 'discovery', 'prioritisation', 'delivery'];
+const REQUIRED_KEYS = ['name', 'version', 'trigger', 'title', 'category', 'summary', 'description',
+  'requires_context', 'optional_context', 'required_inputs', 'model_tier', 'next'];
+const SECTIONS = ['Role & Objective', 'Context Dependencies', 'Input Gate', 'Execution Steps',
+  'Output Schema', 'Anti-Patterns'];
+const CHAT_INSTRUCTIONS_LIMIT = 8000; // Custom GPT instruction limit
+
+// ---------- parsing ----------
+function parseFrontmatter(text, file) {
+  const m = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  if (!m) throw new Error(`${file}: missing YAML frontmatter`);
+  const meta = {};
+  for (const raw of m[1].split('\n')) {
+    const line = raw.replace(/\s+#.*$/, '');
+    const kv = line.match(/^([a-z_]+):\s*(.*)$/);
+    if (!kv) continue;
+    let v = kv[2].trim();
+    if (v.startsWith('[')) v = v.slice(1, -1).split(',').map((s) => s.trim()).filter(Boolean);
+    else if (v === 'null') v = null;
+    meta[kv[1]] = v;
+  }
+  return { meta, body: m[2].replace(/<!--[\s\S]*?-->\n*/g, '').trim() };
+}
+
+function walk(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = path.join(dir, e.name);
+    return e.isDirectory() ? walk(p) : e.name.endsWith('.md') && e.name !== '_TEMPLATE.md' ? [p] : [];
+  });
+}
+
+const contextFiles = fs.readdirSync(CTX).filter((f) => f.endsWith('.md')).map((f) => f.replace(/\.md$/, ''));
+const skills = walk(SKILLS).map((file) => ({ file: path.relative(ROOT, file), ...parseFrontmatter(fs.readFileSync(file, 'utf8'), file) }));
+const byName = Object.fromEntries(skills.map((s) => [s.meta.name, s]));
+
+// ---------- validation ----------
+const errors = [];
+const triggers = new Set();
+for (const { file, meta, body } of skills) {
+  const err = (msg) => errors.push(`${file}: ${msg}`);
+  REQUIRED_KEYS.filter((k) => !(k in meta)).forEach((k) => err(`missing frontmatter key "${k}"`));
+  if (triggers.has(meta.trigger)) err(`duplicate trigger "${meta.trigger}"`);
+  triggers.add(meta.trigger);
+  if (![...CATEGORIES, 'core'].includes(meta.category)) err(`unknown category "${meta.category}"`);
+  const headings = [...body.matchAll(/^## (.+)$/gm)].map((h) => h[1].trim());
+  const found = SECTIONS.map((s) => headings.indexOf(s));
+  SECTIONS.forEach((s, i) => found[i] === -1 && err(`missing section "## ${s}"`));
+  if (found.every((i) => i >= 0) && found.some((v, i) => i && v < found[i - 1])) err('contract sections out of order');
+  [...(meta.requires_context || []), ...(meta.optional_context || [])]
+    .filter((c) => !contextFiles.includes(c)).forEach((c) => err(`unknown context file "${c}"`));
+  (meta.next || []).filter((n) => !byName[n]).forEach((n) => err(`"next" references unknown skill "${n}"`));
+  for (const [, kind, ref] of body.matchAll(/\{\{(\w+)(?::([\w-]+))?\}\}/g)) {
+    if (kind === 'ctx' && !contextFiles.includes(ref)) err(`{{ctx:${ref}}} unknown context file`);
+    else if (kind === 'skill' && !byName[ref]) err(`{{skill:${ref}}} unknown skill`);
+    else if (!['ctx', 'skill', 'catalog'].includes(kind)) err(`unknown token {{${kind}}}`);
+  }
+}
+if (errors.length) {
+  console.error(`✖ ${errors.length} contract error(s):\n  ` + errors.join('\n  '));
+  process.exit(1);
+}
+console.log(`✔ ${skills.length} skills pass the contract`);
+if (process.argv.includes('--check')) process.exit(0);
+
+// ---------- rendering ----------
+const PLATFORMS = {
+  claude: {
+    ctx: (f) => `\`context-kit/${f}.md\``,
+    skill: (s) => `the \`${s.meta.trigger}\` skill (load it with the Skill tool, i.e. \`/${s.meta.trigger}\`)`,
+    invoke: (s) => `\`/${s.meta.trigger}\``,
+  },
+  cursor: {
+    ctx: (f) => `@context-kit/${f}.md`,
+    skill: (s) => `the \`@${s.meta.trigger}\` rule (read \`.cursor/rules/${s.meta.trigger}.mdc\` and follow it)`,
+    invoke: (s) => `\`@${s.meta.trigger}\``,
+  },
+  chat: {
+    ctx: (f) => `the knowledge file \`${f}.md\``,
+    skill: (s) => `the knowledge file \`${s.meta.trigger}.md\` (open it and follow it exactly)`,
+    invoke: (s) => `\`${s.meta.trigger}.md\``,
+  },
+};
+
+function catalog(p) {
+  let n = 0;
+  const label = (c) => c[0].toUpperCase() + c.slice(1);
+  const short = (list) => (list || []).map((c) => c.split('-')[0]).join(', ') || '—';
+  return CATEGORIES.map((cat) => {
+    const rows = skills.filter((s) => s.meta.category === cat)
+      .sort((a, b) => a.meta.name.localeCompare(b.meta.name))
+      .map((s) => `| ${cat === 'onboarding' ? 0 : ++n} | **${s.meta.title}** | ${s.meta.summary} | ${p.invoke(s)} | ${short(s.meta.requires_context)} | ${(s.meta.required_inputs || []).join('; ') || '—'} | ${(s.meta.next || []).map((x) => byName[x].meta.title).join(', ') || '—'} |`);
+    return `**${label(cat)}**\n\n| # | Workflow | What it does | Invoke | Needs context | Needs input | Then try |\n| --- | --- | --- | --- | --- | --- | --- |\n${rows.join('\n')}`;
+  }).join('\n\n');
+}
+
+function render(skill, p) {
+  const out = `# ${skill.meta.title}\n\n` + skill.body
+    .replace(/\{\{ctx:([\w-]+)\}\}/g, (_, f) => p.ctx(f))
+    .replace(/\{\{skill:([\w-]+)\}\}/g, (_, n) => p.skill(byName[n]))
+    .replace(/\{\{catalog\}\}/g, () => catalog(p));
+  if (/\{\{/.test(out)) throw new Error(`${skill.file}: unresolved token after render`);
+  return out + '\n';
+}
+
+function write(rel, content) {
+  const p = path.join(DIST, rel);
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, content);
+}
+const oneLine = (s) => JSON.stringify(s); // safe YAML scalar
+
+for (const d of ['claude-skills', 'cursor-rules', 'chat-assistant']) fs.rmSync(path.join(DIST, d), { recursive: true, force: true });
+
+for (const s of skills) {
+  // Claude Code skills: dist/claude-skills/<trigger>/SKILL.md
+  write(`claude-skills/${s.meta.trigger}/SKILL.md`,
+    `---\nname: ${s.meta.trigger}\ndescription: ${oneLine(s.meta.description)}\n---\n\n${render(s, PLATFORMS.claude)}`);
+  // Cursor rules: dist/cursor-rules/<trigger>.mdc (agent-requested)
+  write(`cursor-rules/${s.meta.trigger}.mdc`,
+    `---\ndescription: ${oneLine(s.meta.description)}\nglobs:\nalwaysApply: false\n---\n\n${render(s, PLATFORMS.cursor)}`);
+  // Custom GPT / Claude Project: product agent = instructions, everything else = knowledge
+  if (s.meta.name === 'product-agent') write('chat-assistant/instructions.md', render(s, PLATFORMS.chat));
+  else write(`chat-assistant/knowledge/${s.meta.trigger}.md`, render(s, PLATFORMS.chat));
+}
+for (const f of contextFiles) write(`chat-assistant/knowledge/${f}.md`, fs.readFileSync(path.join(CTX, `${f}.md`), 'utf8'));
+
+const instr = fs.readFileSync(path.join(DIST, 'chat-assistant/instructions.md'), 'utf8').length;
+if (instr > CHAT_INSTRUCTIONS_LIMIT) console.warn(`⚠ chat-assistant/instructions.md is ${instr} chars (Custom GPT limit ${CHAT_INSTRUCTIONS_LIMIT}); Claude Projects are fine.`);
+console.log(`✔ Built dist/ for claude-skills, cursor-rules, chat-assistant (${skills.length} skills, ${contextFiles.length} context files)`);

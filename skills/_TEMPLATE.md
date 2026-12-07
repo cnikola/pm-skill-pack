@@ -1,0 +1,42 @@
+---
+name: example-skill                 # kebab-case, unique
+version: 0.1.0
+trigger: pm-example                 # becomes /pm-example in Claude Code, @pm-example in Cursor
+title: Example Skill                # human name shown in the Product Agent menu
+category: delivery                  # onboarding | discovery | prioritisation | delivery | core
+summary: One line shown in the Product Agent menu.
+description: When to use this skill (Claude/Cursor use this to decide when to load it).
+requires_context: [product-context, architecture-constraints]
+optional_context: [voice-and-style]
+required_inputs: [draft spec, target user]
+model_tier: standard                # fast | standard | reasoning
+next: [prd-to-stories]              # skills to offer after this one finishes
+---
+
+<!--
+SKILL CONTRACT — every skill must contain these six H2 sections, in this order.
+The build fails if one is missing.
+
+Tokens rendered per platform by scripts/build.js:
+  {{ctx:<file>}}    → path / mention of a context-kit file
+  {{skill:<name>}}  → how to invoke another skill on that platform
+  {{catalog}}       → generated menu of all skills (product-agent only)
+-->
+
+## Role & Objective
+Two sentences maximum: the exact job, and what "good" looks like.
+
+## Context Dependencies
+Read {{ctx:product-context}} and {{ctx:architecture-constraints}} before acting.
+
+## Input Gate
+Halt and ask 2–3 targeted questions if any required input is missing.
+
+## Execution Steps
+1. Input → 2. Analysis → 3. Cross-check against context → 4. Output.
+
+## Output Schema
+Exact table / JSON / template.
+
+## Anti-Patterns
+- Do not …

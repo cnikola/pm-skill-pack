@@ -1,0 +1,13 @@
+{
+  "name": "pm-skill-pack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Single-source PM skills + Product Agent, compiled for Claude Code, Cursor and Custom GPTs / Claude Projects.",
+  "scripts": {
+    "check": "node scripts/build.js --check",
+    "build": "node scripts/build.js",
+    "install:claude": "node scripts/install.js --target claude --dir",
+    "install:cursor": "node scripts/install.js --target cursor --dir"
+  },
+  "engines": { "node": ">=18" }
+}
