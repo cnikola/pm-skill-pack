@@ -50,7 +50,12 @@ npm run build
 node scripts/install.js --target claude --dir /path/to/your/project
 ```
 
-Add `--allow-writes` to let the agent save context and artefacts without permission prompts (see [Permissions and file formats](#permissions-and-file-formats)). Then open that project in Claude Code and type `/pm`. Use `--target cursor` for Cursor, then type `@pm` in chat. Installing never overwrites `context-kit/` files you've already filled.
+Optional flags (Claude Code only):
+
+- `--allow-writes`: the agent saves context and artefacts without permission prompts (see [Permissions and file formats](#permissions-and-file-formats)).
+- `--always-on`: adds a short block to the project's `CLAUDE.md`, so the Product Agent starts by itself whenever you talk about the product, from the first message, without typing `/pm`. Other requests are handled normally. Re-running updates the block rather than adding a second one, and your own `CLAUDE.md` content is kept. To undo, delete the lines between the `pm-skill-pack` markers.
+
+Then open that project in Claude Code and type `/pm`. You only need it once per session: the agent stays active for the rest of the conversation. Use `--target cursor` for Cursor, then type `@pm` in chat. Installing never overwrites `context-kit/` files you've already filled.
 
 **Custom GPT or Claude Project:** paste `dist/chat-assistant/instructions.md` into the instructions, and upload everything in `dist/chat-assistant/knowledge/` as knowledge. These platforms can't write files, so the Context Generator prints the files for you to re-upload.
 
