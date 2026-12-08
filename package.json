@@ -9,5 +9,6 @@
     "install:claude": "node scripts/install.js --target claude --dir",
     "install:cursor": "node scripts/install.js --target cursor --dir"
   },
+  "license": "MIT",
   "engines": { "node": ">=18" }
 }

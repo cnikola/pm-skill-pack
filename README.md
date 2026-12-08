@@ -1,5 +1,7 @@
 # PM Skill Pack
 
+> Built in the open while launching [Kepela](https://kepela.ai). I use this framework to take Kepela from idea to beta, and I share it so other PMs can use it, fork it and improve it.
+
 A single-source set of product-management skills, fronted by a **Product Agent** that:
 
 1. **Shows you what you can do.** Type `/pm` to see a numbered menu of workflows, each marked `ready` or `needs setup`.
@@ -151,3 +153,7 @@ Skills reference context and each other through tokens, which the build renders 
 ## Roadmap
 - n8n / Make blueprints (`dist/n8n-blueprints/`), deferred until the Claude/Cursor release is validated.
 - Automated eval runner over `evals/` (right now runs are scored by hand; see `evals/README.md`).
+
+## License
+
+[MIT](LICENSE): free to use, modify and share. Built by Christos Nikolakakos while launching [Kepela](https://kepela.ai).
