@@ -1,0 +1,41 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Skill contract and platform limits
+        run: npm run build:strict
+
+      - name: dist/ is up to date
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::dist/ is out of date. Run 'npm run build' and commit the result."
+            git status --short
+            exit 1
+          fi
+
+      - name: File reader works on the Word fixture
+        run: python3 tools/extract_text.py evals/_fixtures/company-handbook.docx | grep -q .
+
+      - name: Installer works
+        run: |
+          node scripts/install.js --target claude --dir "$RUNNER_TEMP/p" --allow-writes --always-on
+          node scripts/install.js --target cursor --dir "$RUNNER_TEMP/p"
+          test -f "$RUNNER_TEMP/p/.claude/skills/pm/SKILL.md"
+          test -f "$RUNNER_TEMP/p/.cursor/rules/pm.mdc"
+          test -f "$RUNNER_TEMP/p/CLAUDE.md"

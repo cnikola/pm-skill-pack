@@ -18,6 +18,7 @@ const REQUIRED_KEYS = ['name', 'version', 'trigger', 'title', 'category', 'summa
 const SECTIONS = ['Role & Objective', 'Context Dependencies', 'Input Gate', 'Execution Steps',
   'Output Schema', 'Anti-Patterns'];
 const CHAT_INSTRUCTIONS_LIMIT = 8000; // Custom GPT instruction limit
+const CHAT_KNOWLEDGE_LIMIT = 20; // Custom GPT knowledge-file limit
 
 // ---------- parsing ----------
 function parseFrontmatter(text, file) {
@@ -189,6 +190,13 @@ write('cursor-rules/pm-tools/extract_text.py', fs.readFileSync(EXTRACTOR, 'utf8'
 for (const f of [...contextFiles, 'sources/INDEX']) write(`chat-assistant/knowledge/${path.basename(f)}.md`, fs.readFileSync(path.join(CTX, `${f}.md`), 'utf8'));
 write(`chat-assistant/knowledge/${PLATFORMS.chat.catalogFile}`, `# Product Agent: Workflow Catalog\n\n${catalog(PLATFORMS.chat)}\n`);
 
+// Custom GPT limits. Warn by default; with --strict (used in CI) they fail the build.
+const strict = process.argv.includes('--strict');
+const limitErrors = [];
 const instr = fs.readFileSync(path.join(DIST, 'chat-assistant/instructions.md'), 'utf8').length;
-if (instr > CHAT_INSTRUCTIONS_LIMIT) console.warn(`⚠ chat-assistant/instructions.md is ${instr} chars (Custom GPT limit ${CHAT_INSTRUCTIONS_LIMIT}); Claude Projects are fine.`);
+if (instr > CHAT_INSTRUCTIONS_LIMIT) limitErrors.push(`chat-assistant/instructions.md is ${instr} chars (Custom GPT limit ${CHAT_INSTRUCTIONS_LIMIT}); Claude Projects are fine.`);
+const knowledge = fs.readdirSync(path.join(DIST, 'chat-assistant/knowledge')).length;
+if (knowledge > CHAT_KNOWLEDGE_LIMIT) limitErrors.push(`chat-assistant/knowledge has ${knowledge} files (Custom GPT limit ${CHAT_KNOWLEDGE_LIMIT}).`);
+limitErrors.forEach((e) => (strict ? console.error(`✖ ${e}`) : console.warn(`⚠ ${e}`)));
+if (strict && limitErrors.length) process.exit(1);
 console.log(`✔ Built dist/ for claude-skills, cursor-rules, chat-assistant (${skills.length} skills, ${contextFiles.length} context files)`);

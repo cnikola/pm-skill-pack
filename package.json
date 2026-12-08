@@ -6,6 +6,7 @@
   "scripts": {
     "check": "node scripts/build.js --check",
     "build": "node scripts/build.js",
+    "build:strict": "node scripts/build.js --strict",
     "install:claude": "node scripts/install.js --target claude --dir",
     "install:cursor": "node scripts/install.js --target cursor --dir"
   },
