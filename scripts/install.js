@@ -117,4 +117,6 @@ if (args['always-on'] && target !== 'claude') {
   }
   console.log('  The agent now starts on product requests without /pm. Remove the block between the pm-skill-pack markers to undo.');
 }
-console.log(`\nDone. Open the project in ${target === 'claude' ? 'Claude Code and type /pm' : 'Cursor and type @pm in chat'} to start.`);
+const how = target === 'cursor' ? 'Cursor and type @pm in chat'
+  : args['always-on'] ? 'Claude Code and describe what you want to work on (or type /pm)' : 'Claude Code and type /pm';
+console.log(`\nDone. Open the project in ${how} to start.`);
