@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // Installs the built pack into a project.
-// Usage: node scripts/install.js --target claude|cursor --dir <project-path> [--allow-writes]
+// Usage: node scripts/install.js --target claude|cursor --dir <project-path> [--allow-writes] [--always-on]
 // Existing context-kit files are never overwritten (they hold the user's context).
 // --allow-writes (Claude Code only, opt-in): adds permission rules to the project's
 // .claude/settings.json so saving to context-kit/ and artefacts/ doesn't prompt.
+// --always-on (Claude Code only, opt-in): adds a short block to the project's CLAUDE.md so the
+// Product Agent handles product requests from the first message, without typing /pm.
 const fs = require('fs');
 const path = require('path');
 
@@ -17,7 +19,7 @@ argv.forEach((a, i) => {
 const target = args.target;
 const dir = args.dir && path.resolve(args.dir);
 if (!['claude', 'cursor'].includes(target) || !dir) {
-  console.error('Usage: node scripts/install.js --target claude|cursor --dir <project-path> [--allow-writes]');
+  console.error('Usage: node scripts/install.js --target claude|cursor --dir <project-path> [--allow-writes] [--always-on]');
   process.exit(1);
 }
 
@@ -78,5 +80,41 @@ if (args['allow-writes'] && target !== 'claude') {
     ALLOW_RULES.forEach((r) => console.log(`  • ${added.includes(r) ? 'added' : 'already there'} ${r}`));
     console.log('  Claude Code applies project rules once you trust this folder (it asks the first time you open it).');
   }
+}
+
+// Opt-in: make the Product Agent the default for product work in every session.
+// The block sits between markers, so re-running replaces it instead of adding a second copy.
+const START = '<!-- pm-skill-pack:start -->';
+const END = '<!-- pm-skill-pack:end -->';
+const BLOCK = `${START}
+## Product Agent (PM Skill Pack)
+
+This project uses the PM Skill Pack. Product context lives in \`context-kit/\` and saved outputs in \`artefacts/\`.
+
+- When the user's message is about the product (ideas, discovery, interviews, assumptions, experiments, prioritisation, PRDs, stories, launch, or "what should I do next?"), or is a greeting, load the \`pm\` skill first (\`/pm\`) and follow it, unless it is already loaded in this conversation.
+- For anything else (code, general questions), work normally. Do not load the skill.
+${END}`;
+if (args['always-on'] && target !== 'claude') {
+  console.log('\n  • --always-on only applies to Claude Code; ignored for Cursor.');
+} else if (args['always-on']) {
+  const file = path.join(dir, 'CLAUDE.md');
+  const existing = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  const i = existing.indexOf(START);
+  const j = existing.indexOf(END);
+  let next;
+  let action;
+  if (i !== -1 && j > i) {
+    next = existing.slice(0, i) + BLOCK + existing.slice(j + END.length);
+    action = 'updated in';
+  } else {
+    next = existing ? `${existing.replace(/\s*$/, '')}\n\n${BLOCK}\n` : `${BLOCK}\n`;
+    action = existing ? 'appended to' : 'created';
+  }
+  if (next === existing) console.log(`\n✔ Product Agent block already up to date in ${file}`);
+  else {
+    fs.writeFileSync(file, next);
+    console.log(`\n✔ Product Agent block ${action} ${file}`);
+  }
+  console.log('  The agent now starts on product requests without /pm. Remove the block between the pm-skill-pack markers to undo.');
 }
 console.log(`\nDone. Open the project in ${target === 'claude' ? 'Claude Code and type /pm' : 'Cursor and type @pm in chat'} to start.`);
