@@ -61,12 +61,18 @@ for (const { file, meta, body } of skills) {
   const found = SECTIONS.map((s) => headings.indexOf(s));
   SECTIONS.forEach((s, i) => found[i] === -1 && err(`missing section "## ${s}"`));
   if (found.every((i) => i >= 0) && found.some((v, i) => i && v < found[i - 1])) err('contract sections out of order');
-  [...(meta.requires_context || []), ...(meta.optional_context || []), ...(meta.produces_context || []), ...(meta.requires_one_of || [])]
+  [...(meta.requires_context || []), ...(meta.optional_context || []), ...(meta.produces_context || []),
+    ...(meta.requires_one_of || []).filter((c) => !c.startsWith('artefact:'))]
     .filter((c) => !contextFiles.includes(c)).forEach((c) => err(`unknown context file "${c}"`));
+  (meta.requires_one_of || []).filter((c) => c.startsWith('artefact:') && !byName[c.slice(9)])
+    .forEach((c) => err(`"${c}" references unknown skill`));
   (meta.tracks || []).filter((t) => !TRACKS.includes(t)).forEach((t) => err(`unknown track "${t}"`));
   (meta.writes || []).filter((w) => !WRITABLE.includes(w)).forEach((w) => err(`"writes" may only list ${WRITABLE.join(', ')}; got "${w}"`));
   const staged = (meta.tracks || []).includes('0-to-1') && !['core', 'onboarding'].includes(meta.category);
-  if (staged && !STAGES[meta.stage]) err('0-to-1 skills need "stage: 1–6"');
+  if (staged && !STAGES[meta.stage] && meta.stage !== 'any') err('0-to-1 skills need "stage: 1–6" or "stage: any"');
+  const after = Number(meta.available_after);
+  if (staged && !(meta.available_after != null && Number.isInteger(after) && after >= 0 && after <= 5)) err('0-to-1 skills need "available_after: 0–5"');
+  else if (staged && STAGES[meta.stage] && after >= Number(meta.stage)) err(`"available_after: ${after}" must be before its own stage ${meta.stage}`);
   (meta.next || []).filter((n) => !byName[n]).forEach((n) => err(`"next" references unknown skill "${n}"`));
   for (const [, kind, ref] of body.matchAll(/\{\{(\w+)(?::([\w/-]+))?\}\}/g)) {
     if (kind === 'ctx' && !ctxExists(ref)) err(`{{ctx:${ref}}} unknown context file`);
@@ -110,7 +116,8 @@ const PLATFORMS = {
 function catalog(p) {
   const label = (c) => c[0].toUpperCase() + c.slice(1);
   const short = (list) => (list || []).map((c) => c.split('-')[0]).join(', ');
-  const needs = (m) => [short(m.requires_context), m.requires_one_of ? `one of ${m.requires_one_of.map((c) => c.split('-')[0]).join(' or ')}` : '']
+  const oneOf = (c) => (c.startsWith('artefact:') ? `a saved ${byName[c.slice(9)].meta.title} output` : c.split('-')[0]);
+  const needs = (m) => [short(m.requires_context), m.requires_one_of ? `one of ${m.requires_one_of.map(oneOf).join(' or ')}` : '']
     .filter(Boolean).join(' + ') || '—';
   const cells = (s, onTrack) => [`**${s.meta.title}**`, s.meta.summary, p.invoke(s), needs(s.meta),
     (s.meta.required_inputs || []).join('; ') || '—',
@@ -118,12 +125,17 @@ function catalog(p) {
   const on = (t) => skills.filter((s) => s.meta.tracks.includes(t) && s.meta.category !== 'core');
   const byTitle = (a, b) => a.meta.name.localeCompare(b.meta.name);
 
-  // 0-to-1: one table, ordered by lifecycle stage
-  let n = 0;
+  // 0-to-1: one table, ordered by lifecycle stage (utilities last). No fixed numbers:
+  // the home screen numbers only what's available now.
+  const stageNo = (s) => (s.meta.stage === 'any' ? 99 : Number(s.meta.stage));
   const zero = on('0-to-1').filter((s) => s.meta.category !== 'onboarding')
-    .sort((a, b) => a.meta.stage - b.meta.stage || byTitle(a, b))
-    .map((s) => `| ${++n} | ${s.meta.stage}. ${STAGES[s.meta.stage]} | ${cells(s, '0-to-1').slice(0, 4).join(' | ')} | ${short(s.meta.produces_context) || '—'} | ${cells(s, '0-to-1').slice(4).join(' | ')} |`);
-  const zeroTable = `### Track: 0-to-1 (new product)\n\n0 = Manage context (${p.invoke(byName['context-generator'])})\n\n| # | Stage | Workflow | What it does | Invoke | Needs context | Produces context | Needs input | Then try |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n${zero.join('\n')}`;
+    .sort((a, b) => stageNo(a) - stageNo(b) || byTitle(a, b))
+    .map((s) => {
+      const stage = s.meta.stage === 'any' ? 'Any (utility)' : `${s.meta.stage}. ${STAGES[s.meta.stage]}`;
+      const avail = Number(s.meta.available_after) === 0 ? 'from the start' : `after stage ${s.meta.available_after}`;
+      return `| ${stage} | ${avail} | ${cells(s, '0-to-1').slice(0, 4).join(' | ')} | ${short(s.meta.produces_context) || '—'} | ${cells(s, '0-to-1').slice(4).join(' | ')} |`;
+    });
+  const zeroTable = `### Track: 0-to-1 (new product)\n\n0 = Manage context (${p.invoke(byName['context-generator'])})\n\n| Stage | Available | Workflow | What it does | Invoke | Needs context | Produces context | Needs input | Then try |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n${zero.join('\n')}`;
 
   // 1-to-N: grouped by phase
   n = 0;
@@ -141,7 +153,7 @@ function render(skill, p) {
     .replace(/\{\{skill:([\w-]+)\}\}/g, (_, n) => p.skill(byName[n]))
     .replace(/\{\{artefacts\}\}/g, () => p.artefacts)
     .replace(/\{\{fileformats\}\}/g, () => p.fileformats)
-    .replace(/\{\{catalog\}\}/g, () => (p.catalogFile ? `Read the knowledge file \`${p.catalogFile}\`: it is the menu for both tracks, with each workflow's number, stage, Invoke, Needs context, Produces context, Needs input and Then try columns.` : catalog(p)));
+    .replace(/\{\{catalog\}\}/g, () => (p.catalogFile ? `Read the knowledge file \`${p.catalogFile}\`: the menu for both tracks (Stage, Available, Invoke, Needs context, Produces context, Needs input, Then try).` : catalog(p)));
   if (/\{\{/.test(out)) throw new Error(`${skill.file}: unresolved token after render`);
   return out + '\n';
 }

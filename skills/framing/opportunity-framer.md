@@ -6,6 +6,7 @@ title: Opportunity & Market Framer
 category: framing
 tracks: [0-to-1]
 stage: 1
+available_after: 0
 summary: Turn a rough idea into a sharp problem statement, ICP, market alternatives and a discovery interview guide.
 description: Frames a new product opportunity from a rough idea and any market or competitor notes, producing a problem statement, ideal customer profile, alternatives map, early hypotheses and a customer-discovery interview guide. Use at the very start of a 0-to-1 product, when the user has an idea but no users, data or product yet.
 requires_context: []

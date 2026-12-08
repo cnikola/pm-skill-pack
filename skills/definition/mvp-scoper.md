@@ -6,6 +6,7 @@ title: MVP Scoper & PRD Drafter
 category: definition
 tracks: [0-to-1]
 stage: 4
+available_after: 3
 summary: Draw a ruthless In/Out MVP cutline from what you've validated, and draft the 1-page PRD plus technical boundaries.
 description: Turns validated learnings into a minimum viable product scope with an explicit In/Out cutline, drafts a concise one-page PRD with happy path, requirements and success/kill metrics, and proposes initial technical boundaries. Use in a 0-to-1 product once the core assumptions have some evidence and the team needs to decide what to build first.
 requires_context: [product-context, validation-goals]
