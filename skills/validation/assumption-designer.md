@@ -6,6 +6,7 @@ title: Assumption & Experiment Designer
 category: validation
 tracks: [0-to-1]
 stage: 3
+available_after: 2
 summary: Rank your riskiest assumptions and design the cheapest tests to validate them, or log experiment results.
 description: Extracts and ranks the riskiest assumptions behind a new product (desirability, viability, feasibility, usability), designs the cheapest pre-build experiments with pass/fail thresholds set in advance, and records experiment results to update validation goals. Use after framing or discovery in a 0-to-1 product, before committing to build, or when the user has experiment results to log.
 requires_context: [product-context]

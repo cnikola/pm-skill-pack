@@ -6,6 +6,7 @@ title: Beta Launch & Validation Planner
 category: launch
 tracks: [0-to-1]
 stage: 6
+available_after: 4
 summary: Plan the beta (cohort, onboarding comms, metrics, pivot/persevere/kill criteria), then judge the results when they're in.
 description: Plans a beta or early-adopter launch for a new product (cohort, recruitment, onboarding messages, instrumentation, north-star and PMF signals, explicit pivot/persevere/kill criteria and decision date), and later evaluates beta results against those criteria to recommend a decision. Use when an MVP is about to ship to first users, or when beta results are in.
 requires_context: [product-context, validation-goals]

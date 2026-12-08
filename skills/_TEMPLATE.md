@@ -5,11 +5,12 @@ trigger: pm-example                 # becomes /pm-example in Claude Code, @pm-ex
 title: Example Skill                # human name shown in the Product Agent menu
 category: delivery                  # onboarding | framing | discovery | validation | prioritisation | definition | delivery | launch | core
 tracks: [0-to-1, 1-to-N]            # which tracks show this skill
-stage: 5                            # 0-to-1 stage (1–6); omit for 1-to-N-only skills
+stage: 5                            # 0-to-1 stage (1–6), or `any` for a utility usable at several stages; omit for 1-to-N-only skills
+available_after: 4                  # 0-to-1 only: unlocked once stages 1..n are done or skipped (0 = from the start)
 summary: One line shown in the Product Agent menu.
 description: When to use this skill (Claude/Cursor use this to decide when to load it).
 requires_context: [product-context, architecture-constraints]
-requires_one_of: [strategy-okrs, validation-goals]   # optional: at least one must be filled
+requires_one_of: [strategy-okrs, validation-goals]   # optional: at least one must be filled; `artefact:<skill>` = a saved output of that skill counts
 optional_context: [voice-and-style]
 produces_context: []                # context files this skill's output feeds (saved via the context generator)
 writes: []                          # folders this skill writes to itself: context-kit and/or artefacts (pre-approved in Claude Code)

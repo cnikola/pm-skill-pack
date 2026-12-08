@@ -6,6 +6,7 @@ title: Transcript Miner
 category: discovery
 tracks: [0-to-1, 1-to-N]
 stage: 2
+available_after: 1
 summary: Turn customer interview or sales-call transcripts into evidence-backed pains, jobs and opportunities.
 description: Extracts jobs-to-be-done, pains, workarounds, desired outcomes and verbatim quotes from customer interview, discovery, sales or support call transcripts, and maps them to personas and strategy. Use when the user shares one or more transcripts or call notes and wants insights, themes or opportunities.
 requires_context: [product-context]

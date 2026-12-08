@@ -2,10 +2,11 @@
 name: prd-to-stories
 version: 1.1.0
 trigger: pm-stories
-title: PRD → User Stories
+title: PRD to User Stories
 category: delivery
 tracks: [0-to-1, 1-to-N]
 stage: 5
+available_after: 4
 summary: Break a PRD into sprint-ready epics and user stories with acceptance criteria in your team's format.
 description: Decomposes a PRD or feature spec into epics and INVEST-compliant user stories with acceptance criteria, dependencies and sizing hints, in the team's ticket format. Use when the user wants stories, tickets, a backlog or Jira-ready items from a PRD or spec.
 requires_context: [product-context]

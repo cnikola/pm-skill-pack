@@ -8,17 +8,17 @@ A single-source set of product-management skills, fronted by a **Product Agent**
 
 ```
 You:   /pm
-Agent: Context: ❌ product · ❌ strategy · ❌ architecture · ❌ voice
+Agent: Context: product: missing · strategy: missing · architecture: missing · voice: missing
        0. Set up my product context (≈5 min, recommended first)
        Discovery: 1. Ticket Clusterer · 2. Transcript Miner
        Prioritisation: 3. Devil's Advocate · 4. WSJF Evaluator
-       Delivery: 5. Edge-Case Hunter · 6. PRD → User Stories
+       Delivery: 5. Edge-Case Hunter · 6. PRD to User Stories
 You:   5
 Agent: Edge-Case Hunter needs your product and architecture context.
        A) paste existing docs  B) quick interview
 You:   <pastes handbook>
 Agent: <fills product-context.md + architecture-constraints.md, shows a summary, saves on "yes">
-       Context ready ✅. Now paste the spec you want stress-tested…
+       Context ready. Now paste the spec you want stress-tested…
 ```
 
 ## Two tracks: 0-to-1 and 1-to-N
@@ -27,18 +27,21 @@ The first time you run `/pm`, it asks whether you're **building something new (0
 
 **0-to-1** guides a new product from idea to beta in six stages. Context is the *output* of the stages, not something you fill in first:
 
-| Stage | Workflow | Produces |
-| --- | --- | --- |
-| 1. Frame the opportunity | Opportunity & Market Framer (`/pm-frame`) | Opportunity Brief, interview guide → `product-context` |
-| 2. Customer discovery | Transcript Miner (`/pm-transcripts`) | Evidence for/against each hypothesis |
-| 3. Validate assumptions | Assumption & Experiment Designer (`/pm-assumptions`), Devil's Advocate | Riskiest assumptions + cheap tests → `validation-goals` |
-| 4. Scope MVP & draft PRD | MVP Scoper & PRD Drafter (`/pm-mvp`) | In/Out cutline, 1-page PRD → `architecture-constraints` |
-| 5. Delivery prep | Edge-Case Hunter, PRD → User Stories | Hardened spec, stories |
-| 6. Launch & learn | Beta Launch & Validation Planner (`/pm-beta`) | Beta plan; later a pivot / persevere / kill decision |
+| Stage | Workflow | Available | Produces |
+| --- | --- | --- | --- |
+| 1. Frame the opportunity | Opportunity & Market Framer (`/pm-frame`) | from the start | Opportunity Brief, interview guide → `product-context` |
+| 2. Customer discovery | Transcript Miner (`/pm-transcripts`) | after stage 1 | Evidence for/against each hypothesis |
+| 3. Validate assumptions | Assumption & Experiment Designer (`/pm-assumptions`) | after stage 2 | Riskiest assumptions + cheap tests → `validation-goals` |
+| 4. Scope MVP & draft PRD | MVP Scoper & PRD Drafter (`/pm-mvp`) | after stage 3 | In/Out cutline, 1-page PRD → `architecture-constraints` |
+| 5. Delivery prep | Edge-Case Hunter, PRD to User Stories | after stage 4 | Hardened spec, stories |
+| 6. Launch & learn | Beta Launch & Validation Planner (`/pm-beta`) | after stage 4 | Beta plan; later a pivot / persevere / kill decision |
+| Any (utility) | Devil's Advocate (`/pm-devils-advocate`) | after stage 1 | The case against: the problem thesis after framing, the MVP PRD before engineering starts |
 
-Each stage's output is saved in `artefacts/` (e.g. `artefacts/01-opportunity-framer-2026-12-07.md`) and feeds the next stage. `/pm` shows the journey (✅ done, ▶ current) and recommends the next step every session. When the beta shows product-market fit, `/pm` offers to **graduate** to 1-to-N: it drafts `strategy-okrs` from `validation-goals` and switches the menu.
+`/pm` numbers only the workflows that are available now and lists the rest under **Unlocked later**, grouped by stage. "After stage n" means stages 1 to n are done or skipped. You can still ask for a locked workflow by name: the agent says what it will be missing (e.g. assumptions ranked before any discovery evidence) and runs it if you confirm.
 
-**1-to-N** is the original menu for a live product: Ticket Clusterer, Transcript Miner, Devil's Advocate, WSJF Evaluator, Edge-Case Hunter, PRD → User Stories, with context set up first.
+Each stage's output is saved in `artefacts/` (e.g. `artefacts/01-opportunity-framer-2026-12-07.md`) and feeds the next stage. `/pm` shows the journey (`[x]` done, `[>]` current) and recommends the next step every session. When the beta shows product-market fit, `/pm` offers to **graduate** to 1-to-N: it drafts `strategy-okrs` from `validation-goals` and switches the menu.
+
+**1-to-N** is the original menu for a live product: Ticket Clusterer, Transcript Miner, Devil's Advocate, WSJF Evaluator, Edge-Case Hunter, PRD to User Stories, with context set up first.
 
 ## Install
 

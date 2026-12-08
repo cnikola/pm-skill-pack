@@ -6,6 +6,7 @@ title: Edge-Case Hunter
 category: delivery
 tracks: [0-to-1, 1-to-N]
 stage: 5
+available_after: 4
 summary: Stress-test a draft spec or PRD and surface the edge cases, failure states and gaps before engineering does.
 description: Finds missing edge cases, error states, permission gaps, data issues and non-functional risks in a draft PRD, spec or user story, checked against the product's architecture constraints. Use when the user shares a spec and asks what could go wrong, what's missing, or to review it before handoff.
 requires_context: [product-context, architecture-constraints]
