@@ -1,0 +1,36 @@
+name: Something didn't work
+description: A workflow gave a weak or wrong result, or the build or install failed.
+labels: [bug]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Claude Code
+        - Cursor
+        - ChatGPT (Custom GPT)
+        - Claude Projects
+        - Build or install script
+    validations:
+      required: true
+  - type: input
+    id: workflow
+    attributes:
+      label: Workflow
+      description: Which workflow, e.g. /pm, Opportunity Framer, Edge-Case Hunter.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you asked, what you expected, and what you got. Paste the relevant part of the output.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: Steps, and the input you used if you can share it.
+  - type: markdown
+    attributes:
+      value: "**Please remove confidential company information before posting.** Issues are public."

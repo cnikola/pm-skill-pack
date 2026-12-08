@@ -1,0 +1,31 @@
+name: Workflow idea or improvement
+description: Suggest a new workflow, or a better way for an existing one to work.
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: track
+    attributes:
+      label: Track
+      options:
+        - 0-to-1 (new product)
+        - 1-to-N (live product)
+        - Both
+    validations:
+      required: true
+  - type: textarea
+    id: job
+    attributes:
+      label: The job to be done
+      description: What a PM is trying to get done, and when in the product lifecycle.
+    validations:
+      required: true
+  - type: textarea
+    id: good-output
+    attributes:
+      label: What good output looks like
+      description: The artefact you'd want at the end. An example or template helps a lot.
+  - type: textarea
+    id: inputs
+    attributes:
+      label: Inputs and context it needs
+      description: What it would read, e.g. transcripts, a PRD, OKRs, or product context.

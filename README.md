@@ -148,11 +148,15 @@ Skills reference context and each other through tokens, which the build renders 
 | `{{skill:context-generator}}` | `/pm-setup` skill | `@pm-setup` rule | knowledge file |
 | `{{catalog}}` | menu generated from every skill's frontmatter | | |
 
-**Adding a workflow:** copy `_TEMPLATE.md` into the right category folder, fill it in, and run `npm run build`. It shows up in the Product Agent's menu automatically, with its context requirements and next steps.
+**Adding a workflow:** copy `_TEMPLATE.md` into the right category folder, fill it in, and run `npm run build` (see [CONTRIBUTING.md](CONTRIBUTING.md)). It shows up in the Product Agent's menu automatically, with its context requirements and next steps.
 
 ## Roadmap
 - n8n / Make blueprints (`dist/n8n-blueprints/`), deferred until the Claude/Cursor release is validated.
 - Automated eval runner over `evals/` (right now runs are scored by hand; see `evals/README.md`).
+
+## Contributing
+
+Issues and pull requests are welcome, especially reports from Cursor and ChatGPT users. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
