@@ -33,7 +33,7 @@ The first time you run `/pm`, it asks whether you're **building something new (0
 | --- | --- | --- | --- |
 | 1. Frame the opportunity | Opportunity & Market Framer (`/pm-frame`) | from the start | Opportunity Brief, interview guide → `product-context` |
 | 2. Customer discovery | Transcript Miner (`/pm-transcripts`) | after stage 1 | Evidence for/against each hypothesis |
-| 3. Validate assumptions | Assumption & Experiment Designer (`/pm-assumptions`) | after stage 2 | Riskiest assumptions + cheap tests → `validation-goals` |
+| 3. Validate assumptions | Assumption & Experiment Designer (`/pm-assumptions`) | after stage 2 | Riskiest assumptions, including old habits people may not drop, + cheap tests → `validation-goals` |
 | 4. Scope MVP & draft PRD | MVP Scoper & PRD Drafter (`/pm-mvp`) | after stage 3 | In/Out cutline, 1-page PRD → `architecture-constraints` |
 | 5. Delivery prep | Edge-Case Hunter, PRD to User Stories | after stage 4 | Hardened spec, stories |
 | 6. Launch & learn | Beta Launch & Validation Planner (`/pm-beta`) | after stage 4 | Beta plan; later a pivot / persevere / kill decision |
@@ -43,7 +43,9 @@ The first time you run `/pm`, it asks whether you're **building something new (0
 
 Each stage's output is saved in `artefacts/` (e.g. `artefacts/01-opportunity-framer-2026-12-07.md`) and feeds the next stage. `/pm` shows the journey (`[x]` done, `[>]` current) and recommends the next step every session. When the beta shows product-market fit, `/pm` offers to **graduate** to 1-to-N: it drafts `strategy-okrs` from `validation-goals` and switches the menu.
 
-**1-to-N** is the original menu for a live product: Ticket Clusterer, Transcript Miner, Devil's Advocate, WSJF Evaluator, Edge-Case Hunter, PRD to User Stories, with context set up first.
+**1-to-N** is the menu for a live product: Ticket Clusterer, Transcript Miner, Assumption & Experiment Designer, Devil's Advocate, WSJF Evaluator, Edge-Case Hunter, PRD to User Stories, with context set up first.
+
+On a live product, the riskiest bet is often not whether people want a change but whether they'll stop doing the job the old way: paper, spreadsheets, WhatsApp, the colleague who "just knows". The Assumption Designer maps today's workflow first, turns each habit the change needs people to drop into an **adoption** assumption, and tests it by counting the old way stopping, not the feature being switched on.
 
 ## Install
 

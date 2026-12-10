@@ -15,7 +15,7 @@ sources: []          # files in context-kit/sources/ this file was built from
 [TODO: "We believe <ICP> will <behaviour> because <reason>; we'll know when <signal>."]
 
 ## Riskiest assumptions
-| ID | Assumption | Type (desirability / viability / feasibility / usability) | Evidence so far | Status (untested / testing / validated / invalidated) |
+| ID | Assumption | Type (desirability / viability / feasibility / usability / adoption) | Evidence so far | Status (untested / testing / validated / invalidated) |
 | --- | --- | --- | --- | --- |
 | [TODO] | | | | |
 

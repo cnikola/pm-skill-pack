@@ -71,7 +71,7 @@ Status: **missing** / **template** (= missing) / **draft** (usable) / **complete
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1. Frame the opportunity | from the start | **Opportunity & Market Framer** | Turn a rough idea into a sharp problem statement, ICP, market alternatives and a discovery interview guide. | `/pm-frame` | — | product | rough idea (problem + who has it); any market/competitor notes | Transcript Miner, Assumption & Experiment Designer |
 | 2. Customer discovery | after stage 1 | **Transcript Miner** | Turn customer interview or sales-call transcripts into evidence-backed pains, jobs and opportunities. | `/pm-transcripts` | product | — | 1+ transcripts or detailed call notes; interviewee role/segment | Assumption & Experiment Designer, Devil's Advocate |
-| 3. Validate assumptions | after stage 2 | **Assumption & Experiment Designer** | Rank your riskiest assumptions and design the cheapest tests to validate them, or log experiment results. | `/pm-assumptions` | product | validation | mode (design / record results); opportunity brief or discovery evidence; or experiment results | Devil's Advocate, MVP Scoper & PRD Drafter |
+| 3. Validate assumptions | after stage 2 | **Assumption & Experiment Designer** | Rank your riskiest assumptions, including whether people will drop their current habits, and design the cheapest tests, or log experiment results. | `/pm-assumptions` | product | validation | mode (design / record results); the idea or change plus how the job is done today; or experiment results | Devil's Advocate, MVP Scoper & PRD Drafter |
 | 4. Scope MVP & draft PRD | after stage 3 | **MVP Scoper & PRD Drafter** | Draw a ruthless In/Out MVP cutline from what you've validated, and draft the 1-page PRD plus technical boundaries. | `/pm-mvp` | product, validation | architecture | candidate features or ideas; team/time constraints | Edge-Case Hunter, PRD to User Stories |
 | 5. Delivery prep | after stage 4 | **Edge-Case Hunter** | Stress-test a draft spec or PRD and surface the edge cases, failure states and gaps before engineering does. | `/pm-edge-cases` | product, architecture | — | draft spec or PRD; target user; intended happy path | PRD to User Stories, Devil's Advocate |
 | 5. Delivery prep | after stage 4 | **PRD to User Stories** | Break a PRD into sprint-ready epics and user stories with acceptance criteria in your team's format. | `/pm-stories` | product | — | PRD or spec with goals and requirements | Edge-Case Hunter |
@@ -91,21 +91,27 @@ Status: **missing** / **template** (= missing) / **draft** (usable) / **complete
 | # | Workflow | What it does | Invoke | Needs context | Needs input | Then try |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **Ticket Clusterer** | Cluster a dump of support tickets, feedback or feature requests into ranked themes with volume and impact. | `/pm-tickets` | product | 10+ tickets or feedback items; time window/source | WSJF Evaluator, Transcript Miner |
-| 2 | **Transcript Miner** | Turn customer interview or sales-call transcripts into evidence-backed pains, jobs and opportunities. | `/pm-transcripts` | product | 1+ transcripts or detailed call notes; interviewee role/segment | Ticket Clusterer, Devil's Advocate |
+| 2 | **Transcript Miner** | Turn customer interview or sales-call transcripts into evidence-backed pains, jobs and opportunities. | `/pm-transcripts` | product | 1+ transcripts or detailed call notes; interviewee role/segment | Assumption & Experiment Designer, Ticket Clusterer, Devil's Advocate |
+
+**Validation**
+
+| # | Workflow | What it does | Invoke | Needs context | Needs input | Then try |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3 | **Assumption & Experiment Designer** | Rank your riskiest assumptions, including whether people will drop their current habits, and design the cheapest tests, or log experiment results. | `/pm-assumptions` | product | mode (design / record results); the idea or change plus how the job is done today; or experiment results | Devil's Advocate, WSJF Evaluator |
 
 **Prioritisation**
 
 | # | Workflow | What it does | Invoke | Needs context | Needs input | Then try |
 | --- | --- | --- | --- | --- | --- | --- |
-| 3 | **Devil's Advocate** | Pressure-test a proposal, PRD or roadmap bet against your strategy before you take it to leadership. | `/pm-devils-advocate` | product + one of strategy or validation or a saved Opportunity & Market Framer output | proposal or PRD; the decision being asked for | WSJF Evaluator, Edge-Case Hunter |
-| 4 | **WSJF Evaluator** | Score and rank a backlog with Weighted Shortest Job First, with every score justified against your OKRs. | `/pm-wsjf` | strategy, architecture | list of 3+ items with a short description each | Devil's Advocate, PRD to User Stories |
+| 4 | **Devil's Advocate** | Pressure-test a proposal, PRD or roadmap bet against your strategy before you take it to leadership. | `/pm-devils-advocate` | product + one of strategy or validation or a saved Opportunity & Market Framer output | proposal or PRD; the decision being asked for | WSJF Evaluator, Edge-Case Hunter |
+| 5 | **WSJF Evaluator** | Score and rank a backlog with Weighted Shortest Job First, with every score justified against your OKRs. | `/pm-wsjf` | strategy, architecture | list of 3+ items with a short description each | Devil's Advocate, PRD to User Stories |
 
 **Delivery**
 
 | # | Workflow | What it does | Invoke | Needs context | Needs input | Then try |
 | --- | --- | --- | --- | --- | --- | --- |
-| 5 | **Edge-Case Hunter** | Stress-test a draft spec or PRD and surface the edge cases, failure states and gaps before engineering does. | `/pm-edge-cases` | product, architecture | draft spec or PRD; target user; intended happy path | PRD to User Stories, Devil's Advocate |
-| 6 | **PRD to User Stories** | Break a PRD into sprint-ready epics and user stories with acceptance criteria in your team's format. | `/pm-stories` | product | PRD or spec with goals and requirements | Edge-Case Hunter, WSJF Evaluator |
+| 6 | **Edge-Case Hunter** | Stress-test a draft spec or PRD and surface the edge cases, failure states and gaps before engineering does. | `/pm-edge-cases` | product, architecture | draft spec or PRD; target user; intended happy path | PRD to User Stories, Devil's Advocate |
+| 7 | **PRD to User Stories** | Break a PRD into sprint-ready epics and user stories with acceptance criteria in your team's format. | `/pm-stories` | product | PRD or spec with goals and requirements | Edge-Case Hunter, WSJF Evaluator |
 
 ## Output Schema
 0-to-1 home screen:

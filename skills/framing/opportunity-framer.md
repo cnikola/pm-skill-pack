@@ -1,6 +1,6 @@
 ---
 name: opportunity-framer
-version: 1.0.0
+version: 1.1.0
 trigger: pm-frame
 title: Opportunity & Market Framer
 category: framing
@@ -37,9 +37,9 @@ A one-paragraph idea that answers who + problem is enough to proceed.
 1. **Restate** the idea in one sentence: `<who> struggles to <job> because <obstacle>, today they <workaround>.`
 2. **Problem statement:** who, the struggling moment (when it happens), consequence (cost, time, risk, emotion), frequency, and current alternatives. Mark each part `stated` (from the user) or `hypothesis`.
 3. **ICP:** firmographics or demographics, behaviours, trigger events that make them look for a solution, where to find them (communities, channels), and who is explicitly *not* the ICP.
-4. **Alternatives map:** 3–6 alternatives including "do nothing" and manual/spreadsheet workarounds. Use only competitors the user named; otherwise describe categories and mark `[DATA REQUIRED: competitor scan]`.
+4. **Alternatives map:** 3–6 alternatives including "do nothing" and manual/spreadsheet workarounds. Use only competitors the user named; otherwise describe categories and mark `[DATA REQUIRED: competitor scan]`. For each, note the **switching cost**: what someone would give up, relearn or risk to leave it (speed, trust, control, a team trained on it). A habit that costs little to keep is a stronger competitor than it looks.
 5. **Why now & positioning hypothesis:** one line each. No market-size numbers unless the user gave them; if useful, give the bottom-up formula with placeholders (e.g. `# target businesses × % with the problem × price`).
-6. **Hypotheses to test:** 5–8 falsifiable statements across desirability, viability, feasibility. These seed the Assumption & Experiment Designer.
+6. **Hypotheses to test:** 5–8 falsifiable statements across desirability, viability, feasibility and adoption. Include at least one adoption hypothesis for the main alternative: `<ICP> will stop <alternative> and <new behaviour> because <reason>`. These seed the Assumption & Experiment Designer.
 7. **Discovery interview guide:** 8–10 open, past-behaviour questions (no pitching, no "would you use…"), plus screener criteria for recruiting.
 8. **Context proposal:** map the brief onto the sections of product-context (one-sentence product, personas, value proposition, journeys, competition) so it can be saved as context.
 
@@ -62,8 +62,8 @@ A one-paragraph idea that answers who + problem is enough to proceed.
 - **Is:** … · **Is not:** … · **Trigger events:** … · **Where to find them:** …
 
 #### Alternatives
-| Alternative | Why people use it | Where it fails them | Basis |
-| --- | --- | --- | --- |
+| Alternative | Why people use it | Where it fails them | Switching cost | Basis |
+| --- | --- | --- | --- | --- |
 
 #### Why now · Positioning hypothesis
 - …
