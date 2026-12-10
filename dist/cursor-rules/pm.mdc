@@ -27,7 +27,7 @@ Status: **missing** / **template** (= missing) / **draft** (usable) / **complete
 ## Execution Steps
 
 ### Stage 1: Home screen
-1. Load the journey and context status by reading the files (no shell). Don't narrate it.
+1. Load the journey and context status with your file search and read tools, not the terminal. Don't narrate it.
 2. **1-to-N:** greeting, status line (`Context loaded · updated <date> · <n> sources · product: ok · voice: missing`), option 0, then the 1-to-N workflows grouped by phase and numbered, each `ready` or `needs setup: <files>`.
 3. **0-to-1:** greeting, status line, the **journey** (stages marked `[x]` done, `[>]` current, `[ ]` not started, `[-]` skipped, plus each artefact), **Recommended next** (one workflow, with why), then:
    - **Ready now:** option 0, then numbered only the workflows whose `Available` gate is met (`after stage <n>` = stages 1..n done or skipped). Add `(needs <file> first)` if required context is missing.

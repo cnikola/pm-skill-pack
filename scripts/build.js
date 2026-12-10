@@ -80,7 +80,7 @@ for (const { file, meta, body } of skills) {
   for (const [, kind, ref] of body.matchAll(/\{\{(\w+)(?::([\w/-]+))?\}\}/g)) {
     if (kind === 'ctx' && !ctxExists(ref)) err(`{{ctx:${ref}}} unknown context file`);
     else if (kind === 'skill' && !byName[ref]) err(`{{skill:${ref}}} unknown skill`);
-    else if (!['ctx', 'skill', 'catalog', 'artefacts', 'fileformats'].includes(kind)) err(`unknown token {{${kind}}}`);
+    else if (!['ctx', 'skill', 'catalog', 'artefacts', 'fileformats', 'readfiles'].includes(kind)) err(`unknown token {{${kind}}}`);
   }
 }
 if (errors.length) {
@@ -95,6 +95,7 @@ const PLATFORMS = {
   claude: {
     ctx: (f) => `\`context-kit/${f}.md\``,
     artefacts: 'the `artefacts/` folder',
+    readfiles: ': find files with Glob (e.g. `context-kit/*.md`, `artefacts/*`) and open them with Read. Never use Bash (`ls`, `cat`, `head`) to list or read files: it needs permission',
     fileformats: 'Read opens text, Markdown, CSV, PDF and image files directly. For `.docx`, `.pptx` or `.xlsx`, run the converter bundled with this skill as exactly `python3 ${CLAUDE_SKILL_DIR}/extract_text.py <file>` (one command, no `cd`, no quotes), and work from its output. If that fails, or for other formats (Keynote, Pages, links to online docs), ask the user to export a PDF or paste the text. Never install software to read a file.',
     skill: (s) => `the \`${s.meta.trigger}\` skill (load it with the Skill tool, i.e. \`/${s.meta.trigger}\`)`,
     invoke: (s) => `\`/${s.meta.trigger}\``,
@@ -102,6 +103,7 @@ const PLATFORMS = {
   cursor: {
     ctx: (f) => `@context-kit/${f}.md`,
     artefacts: '@artefacts/',
+    readfiles: ' with your file search and read tools, not the terminal',
     fileformats: 'You can read text, Markdown, CSV and PDF files directly. For `.docx`, `.pptx` or `.xlsx`, run `python3 .cursor/rules/pm-tools/extract_text.py <file>` in the terminal and work from its output. If that fails, or for other formats, ask the user to export a PDF or paste the text. Never install software to read a file.',
     skill: (s) => `the \`@${s.meta.trigger}\` rule (read \`.cursor/rules/${s.meta.trigger}.mdc\` and follow it)`,
     invoke: (s) => `\`@${s.meta.trigger}\``,
@@ -109,6 +111,7 @@ const PLATFORMS = {
   chat: {
     ctx: (f) => `the knowledge file \`${path.basename(f)}.md\``,
     artefacts: 'earlier outputs the user pastes or uploads',
+    readfiles: ' from the knowledge files',
     fileformats: 'You can read uploaded PDF, Word, PowerPoint, spreadsheet and text files. If one cannot be read, ask the user to export it as PDF or paste the text.',
     catalogFile: 'pm-catalog.md', // keeps instructions under the Custom GPT limit
     // chat_bundle: several skills share one knowledge file, to stay under the Custom GPT file limit
@@ -159,6 +162,7 @@ function render(skill, p) {
     .replace(/\{\{skill:([\w-]+)\}\}/g, (_, n) => p.skill(byName[n]))
     .replace(/\{\{artefacts\}\}/g, () => p.artefacts)
     .replace(/\{\{fileformats\}\}/g, () => p.fileformats)
+    .replace(/\{\{readfiles\}\}/g, () => p.readfiles)
     .replace(/\{\{catalog\}\}/g, () => (p.catalogFile ? `Read the knowledge file \`${p.catalogFile}\`: the menu for both tracks (Stage, Available, Invoke, Needs context, Produces context, Needs input, Then try).` : catalog(p)));
   if (/\{\{/.test(out)) throw new Error(`${skill.file}: unresolved token after render`);
   return out + '\n';

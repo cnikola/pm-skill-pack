@@ -29,6 +29,7 @@ Tokens rendered per platform by scripts/build.js:
   {{skill:<name>}}  → how to invoke another skill on that platform
   {{artefacts}}     → where saved stage outputs live (artefacts/ folder)
   {{fileformats}}   → how to read user files, incl. .docx/.pptx/.xlsx (bundles tools/extract_text.py)
+  {{readfiles}}     → how to find and read project files on that platform (Glob + Read in Claude Code, no shell)
   {{catalog}}       → generated menu of all skills (product-agent only)
 -->
 
