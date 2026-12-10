@@ -28,11 +28,11 @@ Use a separate test project. Don't install into this repo, because it would over
 3. **Use tokens, not paths.** Write `{{ctx:product-context}}`, `{{skill:context-generator}}`, `{{artefacts}}` and `{{fileformats}}`, so the build can render them for each platform.
 4. **Never let a skill invent facts.** Missing data is `[DATA REQUIRED]`. Skills ask before saving anything.
 5. **Bump the skill's `version`** when you change its behaviour.
-6. **Mind the ChatGPT limits.** The Product Agent's instructions must stay under 8,000 characters, and the knowledge folder at 20 files or fewer. `npm run build:strict` checks both.
+6. **Mind the ChatGPT limits.** The Product Agent's instructions must stay under 8,000 characters, and the knowledge folder at 20 files or fewer. `npm run build:strict` checks both. If a new skill would go over 20 files, give it a `chat_bundle` to share one ChatGPT knowledge file with related skills (as Adoption Review and Outcome Review do).
 
 ## Adding a skill
 
-1. Copy `skills/_TEMPLATE.md` into the right category folder (`framing/`, `discovery/`, `validation/`, `prioritisation/`, `definition/`, `delivery/`, `launch/`).
+1. Copy `skills/_TEMPLATE.md` into the right category folder (`framing/`, `discovery/`, `validation/`, `prioritisation/`, `definition/`, `delivery/`, `launch/`, `measure/`).
 2. Fill in the frontmatter:
    - `tracks`: `0-to-1`, `1-to-N` or both.
    - For 0-to-1: `stage` (1–6, or `any` for a utility) and `available_after` (the stage that unlocks it; 0 = from the start).

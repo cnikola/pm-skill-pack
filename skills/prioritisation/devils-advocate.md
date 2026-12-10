@@ -15,7 +15,7 @@ optional_context: [architecture-constraints]
 produces_context: []
 required_inputs: [proposal or PRD, the decision being asked for]
 model_tier: reasoning
-next: [mvp-scoper, wsjf-evaluator, edge-case-hunter]
+next: [mvp-scoper, wsjf-evaluator, edge-case-hunter, outcome-review]
 ---
 
 ## Role & Objective

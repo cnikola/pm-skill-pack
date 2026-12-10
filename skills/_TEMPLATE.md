@@ -3,7 +3,7 @@ name: example-skill                 # kebab-case, unique
 version: 0.1.0
 trigger: pm-example                 # becomes /pm-example in Claude Code, @pm-example in Cursor
 title: Example Skill                # human name shown in the Product Agent menu
-category: delivery                  # onboarding | framing | discovery | validation | prioritisation | definition | delivery | launch | core
+category: delivery                  # onboarding | framing | discovery | validation | prioritisation | definition | delivery | launch | measure | core
 tracks: [0-to-1, 1-to-N]            # which tracks show this skill
 stage: 5                            # 0-to-1 stage (1–6), or `any` for a utility usable at several stages; omit for 1-to-N-only skills
 available_after: 4                  # 0-to-1 only: unlocked once stages 1..n are done or skipped (0 = from the start)
@@ -17,6 +17,7 @@ writes: []                          # folders this skill writes to itself: conte
 required_inputs: [draft spec, target user]
 model_tier: standard                # fast | standard | reasoning
 next: [prd-to-stories]              # skills to offer after this one finishes
+# chat_bundle: pm-reviews           # optional: share one ChatGPT knowledge file with related skills (Custom GPT limit: 20 files)
 ---
 
 <!--
@@ -28,6 +29,7 @@ Tokens rendered per platform by scripts/build.js:
   {{skill:<name>}}  → how to invoke another skill on that platform
   {{artefacts}}     → where saved stage outputs live (artefacts/ folder)
   {{fileformats}}   → how to read user files, incl. .docx/.pptx/.xlsx (bundles tools/extract_text.py)
+  {{readfiles}}     → how to find and read project files on that platform (Glob + Read in Claude Code, no shell)
   {{catalog}}       → generated menu of all skills (product-agent only)
 -->
 

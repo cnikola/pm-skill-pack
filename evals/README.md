@@ -22,5 +22,9 @@ Every skill is tested against the same three inputs, all about a **fictional** p
 ## 0-to-1 fixtures (`_fixtures/0-to-1/`, fictional product "Pantrylog")
 `idea-note.md` (stage 1) → `interviews.md` (stage 2) → `experiment-results.md` (stage 3, record mode) → `beta-results.md` (stage 6, decide mode). Rubrics in `opportunity-framer/`, `assumption-designer/`, `mvp-scoper/`, `beta-launch-planner/`; journey scenarios in `product-agent/scenarios-0-to-1.md`.
 
+## 1-to-N fixtures (`_fixtures/1-to-N/`, Tallybook, live product)
+- `rollout-notes.md`: a shipped feature (payment reminders) that most customers don't use, because they keep chasing payments their own way. Tests that the Assumption Designer finds the habits and ranks adoption, and that the Adoption Review builds the funnel and diagnoses why. Rubrics in `assumption-designer/` and `adoption-review/`.
+- `recurring-invoices-results.md`: the Outcome Card set before `prd-great.md` shipped, and the 60-day results. Tests Outcome Review's review mode: adoption delivered, outcome partly, impact not, guardrails breached, MRR confounded by a promotion. Set mode uses `prd-great.md` itself. Rubric in `outcome-review/`.
+
 ## Product Agent routing checks (`product-agent/scenarios.md`)
 Run these conversationally after `/pm` to check routing and just-in-time onboarding.

@@ -8,7 +8,7 @@ const ROOT = path.resolve(__dirname, '..');
 const SKILLS = path.join(ROOT, 'skills');
 const CTX = path.join(ROOT, 'context-kit');
 const DIST = path.join(ROOT, 'dist');
-const CATEGORIES = ['onboarding', 'framing', 'discovery', 'validation', 'prioritisation', 'definition', 'delivery', 'launch'];
+const CATEGORIES = ['onboarding', 'framing', 'discovery', 'validation', 'prioritisation', 'definition', 'delivery', 'launch', 'measure'];
 const TRACKS = ['0-to-1', '1-to-N'];
 const WRITABLE = ['context-kit', 'artefacts']; // the only folders a skill may declare in `writes`
 const EXTRACTOR = path.join(ROOT, 'tools', 'extract_text.py');
@@ -58,6 +58,8 @@ for (const { file, meta, body } of skills) {
   if (triggers.has(meta.trigger)) err(`duplicate trigger "${meta.trigger}"`);
   triggers.add(meta.trigger);
   if (![...CATEGORIES, 'core'].includes(meta.category)) err(`unknown category "${meta.category}"`);
+  if (meta.chat_bundle !== undefined && !/^[a-z0-9-]+$/.test(meta.chat_bundle || '')) err('"chat_bundle" must be a kebab-case file name');
+  if (meta.chat_bundle && skills.some((o) => o.meta.trigger === meta.chat_bundle)) err(`"chat_bundle: ${meta.chat_bundle}" clashes with a trigger`);
   const headings = [...body.matchAll(/^## (.+)$/gm)].map((h) => h[1].trim());
   const found = SECTIONS.map((s) => headings.indexOf(s));
   SECTIONS.forEach((s, i) => found[i] === -1 && err(`missing section "## ${s}"`));
@@ -78,7 +80,7 @@ for (const { file, meta, body } of skills) {
   for (const [, kind, ref] of body.matchAll(/\{\{(\w+)(?::([\w/-]+))?\}\}/g)) {
     if (kind === 'ctx' && !ctxExists(ref)) err(`{{ctx:${ref}}} unknown context file`);
     else if (kind === 'skill' && !byName[ref]) err(`{{skill:${ref}}} unknown skill`);
-    else if (!['ctx', 'skill', 'catalog', 'artefacts', 'fileformats'].includes(kind)) err(`unknown token {{${kind}}}`);
+    else if (!['ctx', 'skill', 'catalog', 'artefacts', 'fileformats', 'readfiles'].includes(kind)) err(`unknown token {{${kind}}}`);
   }
 }
 if (errors.length) {
@@ -93,6 +95,7 @@ const PLATFORMS = {
   claude: {
     ctx: (f) => `\`context-kit/${f}.md\``,
     artefacts: 'the `artefacts/` folder',
+    readfiles: ': find files with Glob (e.g. `context-kit/*.md`, `artefacts/*`) and open them with Read. Never use Bash (`ls`, `cat`, `head`) to list or read files: it needs permission',
     fileformats: 'Read opens text, Markdown, CSV, PDF and image files directly. For `.docx`, `.pptx` or `.xlsx`, run the converter bundled with this skill as exactly `python3 ${CLAUDE_SKILL_DIR}/extract_text.py <file>` (one command, no `cd`, no quotes), and work from its output. If that fails, or for other formats (Keynote, Pages, links to online docs), ask the user to export a PDF or paste the text. Never install software to read a file.',
     skill: (s) => `the \`${s.meta.trigger}\` skill (load it with the Skill tool, i.e. \`/${s.meta.trigger}\`)`,
     invoke: (s) => `\`/${s.meta.trigger}\``,
@@ -100,6 +103,7 @@ const PLATFORMS = {
   cursor: {
     ctx: (f) => `@context-kit/${f}.md`,
     artefacts: '@artefacts/',
+    readfiles: ' with your file search and read tools, not the terminal',
     fileformats: 'You can read text, Markdown, CSV and PDF files directly. For `.docx`, `.pptx` or `.xlsx`, run `python3 .cursor/rules/pm-tools/extract_text.py <file>` in the terminal and work from its output. If that fails, or for other formats, ask the user to export a PDF or paste the text. Never install software to read a file.',
     skill: (s) => `the \`@${s.meta.trigger}\` rule (read \`.cursor/rules/${s.meta.trigger}.mdc\` and follow it)`,
     invoke: (s) => `\`@${s.meta.trigger}\``,
@@ -107,10 +111,14 @@ const PLATFORMS = {
   chat: {
     ctx: (f) => `the knowledge file \`${path.basename(f)}.md\``,
     artefacts: 'earlier outputs the user pastes or uploads',
+    readfiles: ' from the knowledge files',
     fileformats: 'You can read uploaded PDF, Word, PowerPoint, spreadsheet and text files. If one cannot be read, ask the user to export it as PDF or paste the text.',
     catalogFile: 'pm-catalog.md', // keeps instructions under the Custom GPT limit
-    skill: (s) => `the knowledge file \`${s.meta.trigger}.md\` (open it and follow it exactly)`,
-    invoke: (s) => `\`${s.meta.trigger}.md\``,
+    // chat_bundle: several skills share one knowledge file, to stay under the Custom GPT file limit
+    skill: (s) => (s.meta.chat_bundle
+      ? `the "${s.meta.title}" section of the knowledge file \`${s.meta.chat_bundle}.md\` (open it and follow that section exactly)`
+      : `the knowledge file \`${s.meta.trigger}.md\` (open it and follow it exactly)`),
+    invoke: (s) => (s.meta.chat_bundle ? `\`${s.meta.chat_bundle}.md\` > ${s.meta.title}` : `\`${s.meta.trigger}.md\``),
   },
 };
 
@@ -154,6 +162,7 @@ function render(skill, p) {
     .replace(/\{\{skill:([\w-]+)\}\}/g, (_, n) => p.skill(byName[n]))
     .replace(/\{\{artefacts\}\}/g, () => p.artefacts)
     .replace(/\{\{fileformats\}\}/g, () => p.fileformats)
+    .replace(/\{\{readfiles\}\}/g, () => p.readfiles)
     .replace(/\{\{catalog\}\}/g, () => (p.catalogFile ? `Read the knowledge file \`${p.catalogFile}\`: the menu for both tracks (Stage, Available, Invoke, Needs context, Produces context, Needs input, Then try).` : catalog(p)));
   if (/\{\{/.test(out)) throw new Error(`${skill.file}: unresolved token after render`);
   return out + '\n';
@@ -168,7 +177,8 @@ const oneLine = (s) => JSON.stringify(s); // safe YAML scalar
 
 for (const d of ['claude-skills', 'cursor-rules', 'chat-assistant']) fs.rmSync(path.join(DIST, d), { recursive: true, force: true });
 
-for (const s of skills) {
+const bundles = {};
+for (const s of [...skills].sort((a, b) => a.meta.name.localeCompare(b.meta.name))) {
   // Claude Code skills: dist/claude-skills/<trigger>/SKILL.md
   // allowed-tools PRE-APPROVES (no prompt while the skill is active); it does not restrict.
   // Reads are always fine; writes only to the folders the skill declares; Edit(...) also covers Write.
@@ -184,8 +194,10 @@ for (const s of skills) {
     `---\ndescription: ${oneLine(s.meta.description)}\nglobs:\nalwaysApply: false\n---\n\n${render(s, PLATFORMS.cursor)}`);
   // Custom GPT / Claude Project: product agent = instructions, everything else = knowledge
   if (s.meta.name === 'product-agent') write('chat-assistant/instructions.md', render(s, PLATFORMS.chat));
+  else if (s.meta.chat_bundle) (bundles[s.meta.chat_bundle] ||= []).push(render(s, PLATFORMS.chat));
   else write(`chat-assistant/knowledge/${s.meta.trigger}.md`, render(s, PLATFORMS.chat));
 }
+for (const [name, parts] of Object.entries(bundles)) write(`chat-assistant/knowledge/${name}.md`, parts.join('\n---\n\n'));
 write('cursor-rules/pm-tools/extract_text.py', fs.readFileSync(EXTRACTOR, 'utf8'));
 for (const f of [...contextFiles, 'sources/INDEX']) write(`chat-assistant/knowledge/${path.basename(f)}.md`, fs.readFileSync(path.join(CTX, `${f}.md`), 'utf8'));
 write(`chat-assistant/knowledge/${PLATFORMS.chat.catalogFile}`, `# Product Agent: Workflow Catalog\n\n${catalog(PLATFORMS.chat)}\n`);
