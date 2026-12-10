@@ -14,7 +14,7 @@ optional_context: [voice-and-style, validation-goals]
 produces_context: []
 required_inputs: [draft spec or PRD, target user, intended happy path]
 model_tier: reasoning
-next: [prd-to-stories, devils-advocate]
+next: [prd-to-stories, devils-advocate, outcome-review]
 ---
 
 ## Role & Objective

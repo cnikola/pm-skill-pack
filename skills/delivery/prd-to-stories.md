@@ -14,7 +14,7 @@ optional_context: [voice-and-style, architecture-constraints]
 produces_context: []
 required_inputs: [PRD or spec with goals and requirements]
 model_tier: standard
-next: [edge-case-hunter, wsjf-evaluator]
+next: [edge-case-hunter, wsjf-evaluator, outcome-review]
 ---
 
 ## Role & Objective

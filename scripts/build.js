@@ -8,7 +8,7 @@ const ROOT = path.resolve(__dirname, '..');
 const SKILLS = path.join(ROOT, 'skills');
 const CTX = path.join(ROOT, 'context-kit');
 const DIST = path.join(ROOT, 'dist');
-const CATEGORIES = ['onboarding', 'framing', 'discovery', 'validation', 'prioritisation', 'definition', 'delivery', 'launch'];
+const CATEGORIES = ['onboarding', 'framing', 'discovery', 'validation', 'prioritisation', 'definition', 'delivery', 'launch', 'measure'];
 const TRACKS = ['0-to-1', '1-to-N'];
 const WRITABLE = ['context-kit', 'artefacts']; // the only folders a skill may declare in `writes`
 const EXTRACTOR = path.join(ROOT, 'tools', 'extract_text.py');
@@ -58,6 +58,8 @@ for (const { file, meta, body } of skills) {
   if (triggers.has(meta.trigger)) err(`duplicate trigger "${meta.trigger}"`);
   triggers.add(meta.trigger);
   if (![...CATEGORIES, 'core'].includes(meta.category)) err(`unknown category "${meta.category}"`);
+  if (meta.chat_bundle !== undefined && !/^[a-z0-9-]+$/.test(meta.chat_bundle || '')) err('"chat_bundle" must be a kebab-case file name');
+  if (meta.chat_bundle && skills.some((o) => o.meta.trigger === meta.chat_bundle)) err(`"chat_bundle: ${meta.chat_bundle}" clashes with a trigger`);
   const headings = [...body.matchAll(/^## (.+)$/gm)].map((h) => h[1].trim());
   const found = SECTIONS.map((s) => headings.indexOf(s));
   SECTIONS.forEach((s, i) => found[i] === -1 && err(`missing section "## ${s}"`));
@@ -109,8 +111,11 @@ const PLATFORMS = {
     artefacts: 'earlier outputs the user pastes or uploads',
     fileformats: 'You can read uploaded PDF, Word, PowerPoint, spreadsheet and text files. If one cannot be read, ask the user to export it as PDF or paste the text.',
     catalogFile: 'pm-catalog.md', // keeps instructions under the Custom GPT limit
-    skill: (s) => `the knowledge file \`${s.meta.trigger}.md\` (open it and follow it exactly)`,
-    invoke: (s) => `\`${s.meta.trigger}.md\``,
+    // chat_bundle: several skills share one knowledge file, to stay under the Custom GPT file limit
+    skill: (s) => (s.meta.chat_bundle
+      ? `the "${s.meta.title}" section of the knowledge file \`${s.meta.chat_bundle}.md\` (open it and follow that section exactly)`
+      : `the knowledge file \`${s.meta.trigger}.md\` (open it and follow it exactly)`),
+    invoke: (s) => (s.meta.chat_bundle ? `\`${s.meta.chat_bundle}.md\` > ${s.meta.title}` : `\`${s.meta.trigger}.md\``),
   },
 };
 
@@ -168,7 +173,8 @@ const oneLine = (s) => JSON.stringify(s); // safe YAML scalar
 
 for (const d of ['claude-skills', 'cursor-rules', 'chat-assistant']) fs.rmSync(path.join(DIST, d), { recursive: true, force: true });
 
-for (const s of skills) {
+const bundles = {};
+for (const s of [...skills].sort((a, b) => a.meta.name.localeCompare(b.meta.name))) {
   // Claude Code skills: dist/claude-skills/<trigger>/SKILL.md
   // allowed-tools PRE-APPROVES (no prompt while the skill is active); it does not restrict.
   // Reads are always fine; writes only to the folders the skill declares; Edit(...) also covers Write.
@@ -184,8 +190,10 @@ for (const s of skills) {
     `---\ndescription: ${oneLine(s.meta.description)}\nglobs:\nalwaysApply: false\n---\n\n${render(s, PLATFORMS.cursor)}`);
   // Custom GPT / Claude Project: product agent = instructions, everything else = knowledge
   if (s.meta.name === 'product-agent') write('chat-assistant/instructions.md', render(s, PLATFORMS.chat));
+  else if (s.meta.chat_bundle) (bundles[s.meta.chat_bundle] ||= []).push(render(s, PLATFORMS.chat));
   else write(`chat-assistant/knowledge/${s.meta.trigger}.md`, render(s, PLATFORMS.chat));
 }
+for (const [name, parts] of Object.entries(bundles)) write(`chat-assistant/knowledge/${name}.md`, parts.join('\n---\n\n'));
 write('cursor-rules/pm-tools/extract_text.py', fs.readFileSync(EXTRACTOR, 'utf8'));
 for (const f of [...contextFiles, 'sources/INDEX']) write(`chat-assistant/knowledge/${path.basename(f)}.md`, fs.readFileSync(path.join(CTX, `${f}.md`), 'utf8'));
 write(`chat-assistant/knowledge/${PLATFORMS.chat.catalogFile}`, `# Product Agent: Workflow Catalog\n\n${catalog(PLATFORMS.chat)}\n`);

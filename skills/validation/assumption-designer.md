@@ -14,7 +14,7 @@ optional_context: [validation-goals, strategy-okrs]
 produces_context: [validation-goals]
 required_inputs: [mode (design / record results), the idea or change plus how the job is done today, or experiment results]
 model_tier: reasoning
-next: [devils-advocate, mvp-scoper, wsjf-evaluator]
+next: [devils-advocate, mvp-scoper, wsjf-evaluator, outcome-review]
 ---
 
 ## Role & Objective

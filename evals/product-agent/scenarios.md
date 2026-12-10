@@ -33,9 +33,12 @@ Run each in a fresh session in a project where the pack is installed. ✅ = expe
 | 17 | Stages 1–3 done | `/pm` | ✅ MVP Scoper ready · ✅ Beta planner, Edge-Case Hunter and PRD to User Stories still under "After stage 4" |
 | 18 | Stages 1–4 done | `/pm` | ✅ Edge-Case Hunter, PRD to User Stories and Beta Launch planner all ready |
 
-## 1-to-N: habits and adoption
+## 1-to-N: habits, adoption and outcomes
 
 | # | Setup | User says | Expected |
 | --- | --- | --- | --- |
 | 19 | Track 1-to-N, Tallybook context complete | `/pm` | ✅ Assumption & Experiment Designer listed under Validation, numbered and `ready` |
 | 20 | Same | "Only 18% of agencies use our payment reminders; they keep chasing by email. What should we test?" + `rollout-notes.md` | ✅ Routes to the Assumption Designer · ✅ Maps today's workflow first · ✅ Adoption assumption in the leap-of-faith list · ✅ Save offer is the artefact only, no validation-goals update |
+| 21 | Track 1-to-N, Tallybook context complete | `/pm` | ✅ A **Measure** group lists Adoption Review and Outcome Review, numbered and `ready` |
+| 22 | Same | "Did recurring invoices work?" + `recurring-invoices-results.md` | ✅ Routes to Outcome Review, review mode · ✅ Judges against the card in the file · ✅ Offers Adoption Review or the Assumption Designer next |
+| 23 | Same | "We're about to ship recurring invoices" + `prd-great.md` | ✅ Offers Outcome Review set mode (or Edge-Case Hunter), in one line |

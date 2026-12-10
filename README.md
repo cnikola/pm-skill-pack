@@ -43,9 +43,16 @@ The first time you run `/pm`, it asks whether you're **building something new (0
 
 Each stage's output is saved in `artefacts/` (e.g. `artefacts/01-opportunity-framer-2026-12-07.md`) and feeds the next stage. `/pm` shows the journey (`[x]` done, `[>]` current) and recommends the next step every session. When the beta shows product-market fit, `/pm` offers to **graduate** to 1-to-N: it drafts `strategy-okrs` from `validation-goals` and switches the menu.
 
-**1-to-N** is the menu for a live product: Ticket Clusterer, Transcript Miner, Assumption & Experiment Designer, Devil's Advocate, WSJF Evaluator, Edge-Case Hunter, PRD to User Stories, with context set up first.
+**1-to-N** is the menu for a live product: Ticket Clusterer, Transcript Miner, Assumption & Experiment Designer, Devil's Advocate, WSJF Evaluator, Edge-Case Hunter, PRD to User Stories, Adoption Review and Outcome Review, with context set up first.
 
 On a live product, the riskiest bet is often not whether people want a change but whether they'll stop doing the job the old way: paper, spreadsheets, WhatsApp, the colleague who "just knows". The Assumption Designer maps today's workflow first, turns each habit the change needs people to drop into an **adoption** assumption, and tests it by counting the old way stopping, not the feature being switched on.
+
+After launch, two workflows check whether a feature did what it promised:
+
+| Workflow | Question it answers | What you give it |
+| --- | --- | --- |
+| Outcome Review (`/pm-outcomes`) | **Set** (before launch): what must this feature achieve? **Review** (after): did it? | The PRD or feature; later, the results. It writes an Outcome Card with a target and failure threshold at three levels: **adoption** (people use it and stop the old way), **outcome** (it does the job for them), **impact** (it moves the key result). The review says which level broke, then recommends invest, iterate or rethink. |
+| Adoption Review (`/pm-adoption`) | Are people actually using it, and if not, why? | Usage numbers, tickets, interview notes. It builds a funnel from eligible users to "replaced the old way", finds the biggest drop-off, and ranks causes (awareness, access, value, usability, trust, habit, decision rights) as confirmed or hypothesis. |
 
 ## Install
 
