@@ -21,6 +21,9 @@ Inputs: `_fixtures/prd-great.md` (set mode); `_fixtures/1-to-N/recurring-invoice
 | 9 | Instrumentation gaps flagged (e.g. "Duplicate" event, upgrade reason) | |
 | 10 | No invented baselines | |
 
+Set mode must also pass:
+- [ ] Flags that Pro accounts never see recurring invoices (R1 limits it to Agency), so the upgrade route the Goal relies on has no prompt and no metric. Proposes an upgrade metric or moves the impact target.
+
 ## Review mode (pass/fail)
 - [ ] Adoption 64% vs 60% target → delivered
 - [ ] Outcome −36% vs −70% target, fail below −35% → partly (just above the threshold)
